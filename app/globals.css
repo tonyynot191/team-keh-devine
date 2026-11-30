@@ -24,3 +24,159 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* =========================================
+   TEAM KEH & DEVINE - HERO ANIMATIONS
+========================================= */
+
+.hero-dashboard {
+  animation: dashboardFloat 6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.hero-cap {
+  animation: capFloat 3s ease-in-out infinite;
+}
+
+.hero-service-card {
+  opacity: 0;
+  animation: cardEntrance 0.7s ease forwards;
+}
+
+.hero-service-card:hover {
+  transform: translateY(-6px);
+}
+
+.hero-service-icon {
+  display: inline-block;
+}
+
+.hero-service-card:hover .hero-service-icon {
+  transform: scale(1.2) rotate(-5deg);
+}
+
+.hero-progress-fill {
+  width: 0;
+  animation: progressGrow 2s ease-out 0.5s forwards;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: progressShimmer 2.5s ease-in-out infinite;
+}
+
+.hero-floating-badge {
+  animation: badgeFloat 4s ease-in-out infinite;
+}
+
+.hero-progress-card {
+  transition: transform 0.3s ease;
+}
+
+.hero-progress-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Dashboard movement */
+@keyframes dashboardFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* Graduation cap movement */
+@keyframes capFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(5deg);
+  }
+}
+
+/* Service card entrance */
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Progress animation */
+@keyframes progressGrow {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 68%;
+  }
+}
+
+/* Moving light effect */
+@keyframes progressShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+/* Floating badge */
+@keyframes badgeFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-dashboard,
+  .hero-cap,
+  .hero-service-card,
+  .hero-floating-badge,
+  .hero-progress-fill,
+  .hero-progress-fill::after {
+    animation: none !important;
+  }
+
+  .hero-service-card {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-progress-fill {
+    width: 68%;
+  }
+
+  .hero-service-card,
+  .hero-progress-card {
+    transition: none;
+  }
+}

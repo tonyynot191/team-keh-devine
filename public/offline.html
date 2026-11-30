@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10264A">
+  <title>You Are Offline | Team Keh & Devine</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #F8FAFC;
+      color: #10264A;
+      font-family: Arial, Helvetica, sans-serif;
+      text-align: center;
+    }
+
+    main {
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 24px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+    }
+
+    img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin: 0 0 12px;
+    }
+
+    p {
+      color: #475569;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 22px;
+      background: #10264A;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icon-192.png" alt="Team Keh & Devine">
+    <h1>You Are Currently Offline</h1>
+    <p>
+      Your internet connection appears to be unavailable.
+      Please reconnect to the internet and try again.
+    </p>
+    <button onclick="window.location.reload()">Try Again</button>
+  </main>
+</body>
+</html>

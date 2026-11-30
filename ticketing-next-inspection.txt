@@ -1,0 +1,718 @@
+===== ANNOUNCEMENT EDIT DELETE API =====
+import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { db } from "@/src/prisma/db";
+
+const headers = { "Cache-Control": "no-store, private" };
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+export async function PATCH(request: Request, context: RouteContext) {
+  const user = await getAuthenticatedUser();
+
+  if (!user) {
+    return Response.json(
+      { success: false, message: "Please log in first." },
+      { status: 401, headers }
+    );
+  }
+
+  if (user.role !== "ADMIN") {
+    return Response.json(
+      { success: false, message: "Administrator access required." },
+      { status: 403, headers }
+    );
+  }
+
+  try {
+    const { id: rawId } = await context.params;
+    const id = Number(rawId);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return Response.json(
+        { success: false, message: "Invalid announcement ID." },
+        { status: 400, headers }
+      );
+    }
+
+    const body: unknown = await request.json();
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return Response.json(
+        { success: false, message: "Invalid announcement details." },
+        { status: 400, headers }
+      );
+    }
+
+    const data = body as Record<string, unknown>;
+    const allowed = ["title", "summary", "content", "category", "status"];
+
+    if (
+      Object.keys(data).length === 0 ||
+      Object.keys(data).some((key) => !allowed.includes(key))
+    ) {
+      return Response.json(
+        { success: false, message: "Invalid update fields." },
+        { status: 400, headers }
+      );
+    }
+
+    const existing = await db.orm.public.Announcement
+      .where({ id })
+      .first();
+
+    if (!existing) {
+      return Response.json(
+        { success: false, message: "Announcement not found." },
+        { status: 404, headers }
+      );
+    }
+
+    const updates: {
+      title?: string;
+      summary?: string;
+      content?: string;
+      category?: string;
+      status?: string;
+      publishedAt?: Date | null;
+    } = {};
+
+    for (const field of ["title", "summary", "content", "category"] as const) {
+      if (field in data) {
+        if (typeof data[field] !== "string") {
+          return Response.json(
+            { success: false, message: `${field} must be text.` },
+            { status: 400, headers }
+          );
+        }
+
+        const value = data[field].trim();
+        const limits = {
+          title: 200,
+          summary: 500,
+          content: 50000,
+          category: 100,
+        };
+
+        if (!value || value.length > limits[field]) {
+          return Response.json(
+            { success: false, message: `${field} is required and must be within its length limit.` },
+            { status: 400, headers }
+          );
+        }
+
+        updates[field] = value;
+      }
+    }
+
+    if ("status" in data) {
+      if (data.status !== "DRAFT" && data.status !== "PUBLISHED") {
+        return Response.json(
+          { success: false, message: "Status must be DRAFT or PUBLISHED." },
+          { status: 400, headers }
+        );
+      }
+
+      updates.status = data.status;
+      updates.publishedAt =
+        data.status === "PUBLISHED"
+          ? existing.publishedAt || new Date()
+          : null;
+    }
+
+    await db.orm.public.Announcement.where({ id }).update(updates);
+
+    const announcement = await db.orm.public.Announcement
+      .where({ id })
+      .first();
+
+    return Response.json(
+      { success: true, message: "Announcement updated.", announcement },
+      { headers }
+    );
+  } catch (error) {
+    console.error("Update announcement error:", error);
+
+    return Response.json(
+      { success: false, message: "Unable to update announcement." },
+      { status: 500, headers }
+    );
+  }
+}
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const user = await getAuthenticatedUser();
+
+  if (!user) {
+    return Response.json(
+      { success: false, message: "Please log in first." },
+      { status: 401, headers }
+    );
+  }
+
+  if (user.role !== "ADMIN") {
+    return Response.json(
+      { success: false, message: "Administrator access required." },
+      { status: 403, headers }
+    );
+  }
+
+  try {
+    const { id: rawId } = await context.params;
+    const id = Number(rawId);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return Response.json(
+        { success: false, message: "Invalid announcement ID." },
+        { status: 400, headers }
+      );
+    }
+
+    const existing = await db.orm.public.Announcement
+      .where({ id })
+      .first();
+
+    if (!existing) {
+      return Response.json(
+        { success: false, message: "Announcement not found." },
+        { status: 404, headers }
+      );
+    }
+
+    await db.orm.public.Announcement.where({ id }).delete();
+
+    return Response.json(
+      { success: true, message: "Announcement deleted." },
+      { headers }
+    );
+  } catch (error) {
+    console.error("Delete announcement error:", error);
+
+    return Response.json(
+      { success: false, message: "Unable to delete announcement." },
+      { status: 500, headers }
+    );
+  }
+}
+===== EVENT EDIT DELETE API =====
+import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { db } from "@/src/prisma/db";
+
+const headers = { "Cache-Control": "no-store, private" };
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+export async function PATCH(request: Request, context: RouteContext) {
+  const user = await getAuthenticatedUser();
+
+  if (!user) {
+    return Response.json(
+      { success: false, message: "Please log in first." },
+      { status: 401, headers }
+    );
+  }
+
+  if (user.role !== "ADMIN") {
+    return Response.json(
+      { success: false, message: "Administrator access required." },
+      { status: 403, headers }
+    );
+  }
+
+  try {
+    const { id: rawId } = await context.params;
+    const id = Number(rawId);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return Response.json(
+        { success: false, message: "Invalid event ID." },
+        { status: 400, headers }
+      );
+    }
+
+    const body: unknown = await request.json();
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return Response.json(
+        { success: false, message: "Invalid event details." },
+        { status: 400, headers }
+      );
+    }
+
+    const data = body as Record<string, unknown>;
+    const allowed = [
+      "title",
+      "description",
+      "category",
+      "venue",
+      "startDate",
+      "endDate",
+      "status",
+    ];
+
+    if (
+      Object.keys(data).length === 0 ||
+      Object.keys(data).some((key) => !allowed.includes(key))
+    ) {
+      return Response.json(
+        { success: false, message: "Invalid update fields." },
+        { status: 400, headers }
+      );
+    }
+
+    const existing = await db.orm.public.Event.where({ id }).first();
+
+    if (!existing) {
+      return Response.json(
+        { success: false, message: "Event not found." },
+        { status: 404, headers }
+      );
+    }
+
+    const updates: {
+      title?: string;
+      description?: string;
+      category?: string;
+      venue?: string;
+      startDate?: Date;
+      endDate?: Date | null;
+      status?: string;
+      publishedAt?: Date | null;
+    } = {};
+
+    const limits = {
+      title: 200,
+      description: 50000,
+      category: 100,
+      venue: 300,
+    };
+
+    for (const field of [
+      "title",
+      "description",
+      "category",
+      "venue",
+    ] as const) {
+      if (field in data) {
+        if (typeof data[field] !== "string") {
+          return Response.json(
+            { success: false, message: `${field} must be text.` },
+            { status: 400, headers }
+          );
+        }
+
+        const value = data[field].trim();
+
+        if (!value || value.length > limits[field]) {
+          return Response.json(
+            { success: false, message: `${field} is required and exceeds no length limit.` },
+            { status: 400, headers }
+          );
+        }
+
+        updates[field] = value;
+      }
+    }
+
+    if ("startDate" in data) {
+      if (typeof data.startDate !== "string") {
+        return Response.json(
+          { success: false, message: "Start date must be valid text." },
+          { status: 400, headers }
+        );
+      }
+
+      const date = new Date(data.startDate);
+
+      if (Number.isNaN(date.getTime())) {
+        return Response.json(
+          { success: false, message: "Invalid start date." },
+          { status: 400, headers }
+        );
+      }
+
+      updates.startDate = date;
+    }
+
+    if ("endDate" in data) {
+      if (data.endDate === null || data.endDate === "") {
+        updates.endDate = null;
+      } else if (typeof data.endDate === "string") {
+        const date = new Date(data.endDate);
+
+        if (Number.isNaN(date.getTime())) {
+          return Response.json(
+            { success: false, message: "Invalid end date." },
+            { status: 400, headers }
+          );
+        }
+
+        updates.endDate = date;
+      } else {
+        return Response.json(
+          { success: false, message: "Invalid end date." },
+          { status: 400, headers }
+        );
+      }
+    }
+
+    const nextStart = updates.startDate || existing.startDate;
+    const nextEnd =
+      updates.endDate !== undefined ? updates.endDate : existing.endDate;
+
+    if (nextEnd && nextEnd < nextStart) {
+      return Response.json(
+        { success: false, message: "End date cannot be before start date." },
+        { status: 400, headers }
+      );
+    }
+
+    if ("status" in data) {
+      if (data.status !== "DRAFT" && data.status !== "PUBLISHED") {
+        return Response.json(
+          { success: false, message: "Status must be DRAFT or PUBLISHED." },
+          { status: 400, headers }
+        );
+      }
+
+      updates.status = data.status;
+      updates.publishedAt =
+        data.status === "PUBLISHED"
+          ? existing.publishedAt || new Date()
+          : null;
+    }
+
+    await db.orm.public.Event.where({ id }).update(updates);
+
+    const event = await db.orm.public.Event.where({ id }).first();
+
+    if (!event) {
+      return Response.json(
+        { success: false, message: "Event not found after updating." },
+        { status: 404, headers }
+      );
+    }
+
+    return Response.json(
+      { success: true, message: "Event updated successfully.", event },
+      { headers }
+    );
+  } catch (error) {
+    console.error("Update event error:", error);
+
+    return Response.json(
+      { success: false, message: "Unable to update event." },
+      { status: 500, headers }
+    );
+  }
+}
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const user = await getAuthenticatedUser();
+
+  if (!user) {
+    return Response.json(
+      { success: false, message: "Please log in first." },
+      { status: 401, headers }
+    );
+  }
+
+  if (user.role !== "ADMIN") {
+    return Response.json(
+      { success: false, message: "Administrator access required." },
+      { status: 403, headers }
+    );
+  }
+
+  try {
+    const { id: rawId } = await context.params;
+    const id = Number(rawId);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return Response.json(
+        { success: false, message: "Invalid event ID." },
+        { status: 400, headers }
+      );
+    }
+
+    const existing = await db.orm.public.Event.where({ id }).first();
+
+    if (!existing) {
+      return Response.json(
+        { success: false, message: "Event not found." },
+        { status: 404, headers }
+      );
+    }
+
+    await db.orm.public.Event.where({ id }).delete();
+
+    return Response.json(
+      { success: true, message: "Event deleted successfully." },
+      { headers }
+    );
+  } catch (error) {
+    console.error("Delete event error:", error);
+
+    return Response.json(
+      { success: false, message: "Unable to delete event." },
+      { status: 500, headers }
+    );
+  }
+}
+===== PUBLIC EVENTS PAGE =====
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { db } from "@/src/prisma/db";
+
+async function PublishedEvents() {
+  await connection();
+
+  const all = await db.orm.public.Event.all();
+
+  const events = all
+    .filter((event) => event.status === "PUBLISHED")
+    .sort(
+      (a, b) =>
+        new Date(a.startDate).getTime() -
+        new Date(b.startDate).getTime()
+    );
+
+  if (events.length === 0) {
+    return (
+      <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+        <h3 className="text-xl font-semibold text-gray-900">
+          No upcoming events
+        </h3>
+        <p className="mt-2 text-gray-600">
+          Check back later for announcements about upcoming events.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {events.map((event) => (
+        <article
+          key={event.id}
+          className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
+        >
+          <div className="p-6">
+            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
+              {event.category}
+            </span>
+
+            <h3 className="mt-4 text-xl font-bold text-gray-900">
+              {event.title}
+            </h3>
+
+            <p className="mt-3 whitespace-pre-wrap text-gray-600">
+              {event.description}
+            </p>
+
+            <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600">
+              <p>
+                <strong className="text-gray-900">Venue:</strong>{" "}
+                {event.venue}
+              </p>
+
+              <p>
+                <strong className="text-gray-900">Starts:</strong>{" "}
+                {new Date(event.startDate).toLocaleString()}
+              </p>
+
+              {event.endDate && (
+                <p>
+                  <strong className="text-gray-900">Ends:</strong>{" "}
+                  {new Date(event.endDate).toLocaleString()}
+                </p>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export default function EventsPage() {
+  return (
+    <main className="min-h-screen bg-gray-50">
+      <section className="bg-gradient-to-r from-blue-950 to-blue-800 px-6 py-20 text-white">
+        <div className="mx-auto max-w-7xl">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-200">
+            Campus Activities
+          </p>
+
+          <h1 className="text-4xl font-bold md:text-5xl">
+            Events
+          </h1>
+
+          <p className="mt-5 max-w-2xl text-lg leading-8 text-blue-100">
+            Stay informed about upcoming campus programmes, student activities,
+            academic events and important gatherings.
+          </p>
+        </div>
+      </section>
+
+      <section className="px-6 py-16">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10">
+            <h2 className="text-2xl font-bold text-gray-900">
+              Upcoming Events
+            </h2>
+
+            <p className="mt-2 text-gray-600">
+              Explore published events and stay connected with campus activities.
+            </p>
+          </div>
+
+          <Suspense
+            fallback={
+              <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600">
+                Loading events...
+              </div>
+            }
+          >
+            <PublishedEvents />
+          </Suspense>
+        </div>
+      </section>
+
+      <section className="bg-white px-6 py-14">
+        <div className="mx-auto max-w-7xl">
+          <h2 className="text-2xl font-bold text-gray-900">
+            Event Participation
+          </h2>
+
+          <p className="mt-3 max-w-3xl leading-7 text-gray-600">
+            Check event details and any participation requirements before
+            attending. Where registration or tickets are required, follow the
+            official instructions provided for that event.
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}
+===== PACKAGE DEPENDENCIES =====
+{
+  "name": "team-keh-devine",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "contract:emit": "prisma contract emit"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.10.1",
+    "@prisma/orm-postgres": "^8.0.0-rc.25",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "jose": "^6.2.18",
+    "next": "16.4.6",
+    "openai": "^7.65.0",
+    "pg": "^8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@prisma/cli-engine": "^0.10.4",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "prisma": "^8.0.0-rc.36",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
+
+===== AUTH SESSION =====
+
+import "server-only";
+
+import { SignJWT, jwtVerify } from "jose";
+import { cookies } from "next/headers";
+
+const COOKIE_NAME = "team-keh-session";
+const SESSION_DURATION = 7 * 24 * 60 * 60;
+
+function getSecretKey() {
+  const secret = process.env.AUTH_SECRET;
+
+  if (!secret || secret.length < 32) {
+    throw new Error("AUTH_SECRET is missing or too short.");
+  }
+
+  return new TextEncoder().encode(secret);
+}
+
+// Create a login session
+export async function createSession(userId: number) {
+  const expiresAt = new Date(
+    Date.now() + SESSION_DURATION * 1000
+  );
+
+  const token = await new SignJWT({})
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(String(userId))
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(getSecretKey());
+
+  const cookieStore = await cookies();
+
+  cookieStore.set(COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: expiresAt,
+  });
+}
+
+// Verify the current login session
+export async function verifySession(): Promise<{
+  userId: number;
+} | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const { payload } = await jwtVerify(
+      token,
+      getSecretKey(),
+      { algorithms: ["HS256"] }
+    );
+
+    const userId = Number(payload.sub);
+
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      return null;
+    }
+
+    return { userId };
+  } catch {
+    return null;
+  }
+}
+
+// Delete the login session
+export async function deleteSession() {
+  const cookieStore = await cookies();
+
+  cookieStore.delete(COOKIE_NAME);
+}

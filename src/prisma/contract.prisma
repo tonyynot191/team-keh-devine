@@ -1,0 +1,241 @@
+
+// use prisma-8
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  username     String?   @unique
+  passwordHash String
+  name         String?
+  role         String    @default("STUDENT")
+  isActive     Boolean   @default(true)
+
+  websites     Website[]
+  ticketOrders TicketOrder[]
+
+  createdAt    DateTime  @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Website {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  description String?
+  content     String?
+  status      String    @default("DRAFT")
+
+  ownerId     Int
+  owner       User      @relation(fields: [ownerId], references: [id])
+
+  pages       WebsitePage[]
+
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model WebsitePage {
+  id          Int       @id @default(autoincrement())
+  title       String
+  slug        String
+  isHomePage  Boolean   @default(false)
+  sortOrder   Int       @default(0)
+
+  websiteId   Int
+  website     Website   @relation(fields: [websiteId], references: [id])
+
+  sections    WebsiteSection[]
+
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model WebsiteSection {
+  id          Int       @id @default(autoincrement())
+  type        String
+  title       String?
+  content     String?
+  settings    String?
+  sortOrder   Int       @default(0)
+  isVisible   Boolean   @default(true)
+
+  pageId      Int
+  page        WebsitePage @relation(fields: [pageId], references: [id])
+
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+model LoginAttempt {
+  id              Int      @id @default(autoincrement())
+  identifier      String   @unique
+  attempts        Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  blockedUntil    DateTime?
+
+  createdAt       DateTime @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+model Announcement {
+  id          Int      @id @default(autoincrement())
+  title       String
+  summary     String
+  content     String
+  category    String
+  status      String   @default("DRAFT")
+  publishedAt DateTime?
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+    media MediaAsset[]
+}
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  category    String
+  venue       String
+  startDate   DateTime
+  endDate     DateTime?
+  status      String   @default("DRAFT")
+  publishedAt DateTime?
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  media       MediaAsset[]
+  ticketTypes TicketType[]
+  ticketOrders TicketOrder[]
+  tickets     EventTicket[]
+}
+model MediaAsset {
+  id             Int          @id @default(autoincrement())
+  type           String
+  url            String
+  provider       String       @default("EXTERNAL")
+  publicId       String?
+  altText        String?
+  caption        String?
+  sortOrder      Int          @default(0)
+  isFeatured     Boolean      @default(false)
+
+  announcementId Int?
+  announcement   Announcement? @relation(fields: [announcementId], references: [id])
+
+  eventId        Int?
+  event          Event?       @relation(fields: [eventId], references: [id])
+
+  createdAt      DateTime     @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+model TicketType {
+  id              Int          @id @default(autoincrement())
+  name            String
+  description     String?
+  priceKobo       Int          @default(0)
+  currency        String       @default("NGN")
+  quantity        Int
+  salesStart      DateTime?
+  salesEnd        DateTime?
+  isActive        Boolean      @default(true)
+
+  eventId         Int
+  event           Event        @relation(fields: [eventId], references: [id])
+
+  tickets         EventTicket[]
+
+  createdAt       DateTime     @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model TicketOrder {
+  id                 Int          @id @default(autoincrement())
+  orderNumber        String       @unique
+  totalAmountKobo    Int          @default(0)
+  currency           String       @default("NGN")
+  status             String       @default("PENDING_PAYMENT")
+  paymentStatus      String       @default("PENDING")
+  paymentProvider    String       @default("NONE")
+  paymentReference   String?      @unique
+  expiresAt           DateTime?
+  purchaserName      String
+  purchaserEmail     String
+
+  eventId            Int
+  event              Event        @relation(fields: [eventId], references: [id])
+
+  userId             Int
+  user               User         @relation(fields: [userId], references: [id])
+
+  tickets            EventTicket[]
+
+  createdAt          DateTime     @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+}
+
+model EventTicket {
+  id             Int          @id @default(autoincrement())
+  ticketNumber   String       @unique
+  qrToken        String       @unique
+  status         String       @default("PENDING_PAYMENT")
+  checkedInAt    DateTime?
+
+  eventId        Int
+  event          Event        @relation(fields: [eventId], references: [id])
+
+  ticketTypeId   Int
+  ticketType     TicketType   @relation(fields: [ticketTypeId], references: [id])
+
+  orderId        Int
+  order          TicketOrder  @relation(fields: [orderId], references: [id])
+
+  createdAt      DateTime     @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+model PlatformSetting {
+  id        Int      @id @default(autoincrement())
+  category  String   @unique
+  value     String
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+model Department {
+  id          Int      @id @default(autoincrement())
+  name        String
+  code        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+
+  courses     Course[]
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model Course {
+  id           Int        @id @default(autoincrement())
+  name         String
+  code         String     @unique
+  description  String?
+  creditUnits  Int        @default(0)
+  isActive     Boolean    @default(true)
+  sortOrder    Int        @default(0)
+
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+
+  createdAt    DateTime   @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model AcademicLevel {
+  id        Int      @id @default(autoincrement())
+  name      String
+  level     Int      @unique
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
