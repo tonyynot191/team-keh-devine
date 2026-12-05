@@ -1,6 +1,11 @@
+
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 import { getEventsTicketingSettings } from "@/lib/events-ticketing-settings";
+import {
+  createNotification,
+  notifyActiveUsers,
+} from "@/lib/notifications";
 
 const headers = { "Cache-Control": "no-store, private" };
 
@@ -46,6 +51,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const data = body as Record<string, unknown>;
+
     const allowed = [
       "title",
       "description",
@@ -102,7 +108,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       if (field in data) {
         if (typeof data[field] !== "string") {
           return Response.json(
-            { success: false, message: `${field} must be text.` },
+            {
+              success: false,
+              message: `${field} must be text.`,
+            },
             { status: 400, headers }
           );
         }
@@ -111,7 +120,10 @@ export async function PATCH(request: Request, context: RouteContext) {
 
         if (!value || value.length > limits[field]) {
           return Response.json(
-            { success: false, message: `${field} is required and exceeds no length limit.` },
+            {
+              success: false,
+              message: `${field} is required and exceeds no length limit.`,
+            },
             { status: 400, headers }
           );
         }
@@ -164,11 +176,16 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const nextStart = updates.startDate || existing.startDate;
     const nextEnd =
-      updates.endDate !== undefined ? updates.endDate : existing.endDate;
+      updates.endDate !== undefined
+        ? updates.endDate
+        : existing.endDate;
 
     if (nextEnd && nextEnd < nextStart) {
       return Response.json(
-        { success: false, message: "End date cannot be before start date." },
+        {
+          success: false,
+          message: "End date cannot be before start date.",
+        },
         { status: 400, headers }
       );
     }
@@ -176,24 +193,30 @@ export async function PATCH(request: Request, context: RouteContext) {
     if ("status" in data) {
       if (data.status !== "DRAFT" && data.status !== "PUBLISHED") {
         return Response.json(
-          { success: false, message: "Status must be DRAFT or PUBLISHED." },
+          {
+            success: false,
+            message: "Status must be DRAFT or PUBLISHED.",
+          },
           { status: 400, headers }
         );
       }
-      
-      if (
-  data.status === "PUBLISHED" &&
-  existing.status !== "PUBLISHED"
-) {
-  const settings = await getEventsTicketingSettings();
 
-  if (!settings.publicEventPublishingEnabled) {
-    return Response.json(
-      { success: false, message: "Public event publishing is currently disabled." },
-      { status: 403, headers }
-    );
-  }
-}
+      if (
+        data.status === "PUBLISHED" &&
+        existing.status !== "PUBLISHED"
+      ) {
+        const settings = await getEventsTicketingSettings();
+
+        if (!settings.publicEventPublishingEnabled) {
+          return Response.json(
+            {
+              success: false,
+              message: "Public event publishing is currently disabled.",
+            },
+            { status: 403, headers }
+          );
+        }
+      }
 
       updates.status = data.status;
       updates.publishedAt =
@@ -202,15 +225,84 @@ export async function PATCH(request: Request, context: RouteContext) {
           : null;
     }
 
+    // Detect meaningful changes to publicly visible event information.
+    const publicDetailsChanged =
+      (updates.title !== undefined &&
+        updates.title !== existing.title) ||
+      (updates.description !== undefined &&
+        updates.description !== existing.description) ||
+      (updates.category !== undefined &&
+        updates.category !== existing.category) ||
+      (updates.venue !== undefined &&
+        updates.venue !== existing.venue) ||
+      (updates.startDate !== undefined &&
+        updates.startDate.getTime() !==
+          new Date(existing.startDate).getTime()) ||
+      (updates.endDate !== undefined &&
+        (updates.endDate?.getTime() ?? null) !==
+          (existing.endDate
+            ? new Date(existing.endDate).getTime()
+            : null));
+
     await db.orm.public.Event.where({ id }).update(updates);
 
     const event = await db.orm.public.Event.where({ id }).first();
 
     if (!event) {
       return Response.json(
-        { success: false, message: "Event not found after updating." },
+        {
+          success: false,
+          message: "Event not found after updating.",
+        },
         { status: 404, headers }
       );
+    }
+
+    const wasPublished =
+      existing.status !== "PUBLISHED" &&
+      event.status === "PUBLISHED";
+
+    // Preserve the administrator's confirmation notification.
+    try {
+      await createNotification({
+        userId: user.id,
+        title: wasPublished ? "Event Published" : "Event Updated",
+        message: wasPublished
+          ? `Your event "${event.title}" has been published successfully.`
+          : `Your event "${event.title}" has been updated successfully.`,
+        type: "ADMIN",
+        link: `/events/${event.id}`,
+      });
+    } catch (notificationError) {
+      console.error(
+        "Unable to create event update notification:",
+        notificationError
+      );
+    }
+
+    // Notify other active users when an event is published or its
+    // public information changes while it is already published.
+    const shouldNotifyUsers =
+      event.status === "PUBLISHED" &&
+      (wasPublished || publicDetailsChanged);
+
+    if (shouldNotifyUsers) {
+      try {
+        await notifyActiveUsers({
+          excludeUserId: user.id,
+          title: wasPublished ? "New Event Published" : "Event Updated",
+          message: wasPublished
+            ? `${event.title} has been published. Check the event details.`
+            : `The event "${event.title}" has been updated.`,
+          type: "EVENT",
+          link: `/events/${event.id}`,
+        });
+      } catch (notificationError) {
+        console.error(
+          "Unable to notify users about event changes:",
+          notificationError
+        );
+      }
     }
 
     return Response.json(
@@ -265,6 +357,20 @@ export async function DELETE(_request: Request, context: RouteContext) {
     }
 
     await db.orm.public.Event.where({ id }).delete();
+
+    try {
+      await createNotification({
+        userId: user.id,
+        title: "Event Deleted",
+        message: `The event "${existing.title}" has been successfully deleted.`,
+        type: "ADMIN",
+      });
+    } catch (notificationError) {
+      console.error(
+        "Unable to create event deletion notification:",
+        notificationError
+      );
+    }
 
     return Response.json(
       { success: true, message: "Event deleted successfully." },

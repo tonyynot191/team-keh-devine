@@ -1,9 +1,16 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
+function safeNextPath(value: string | null) {
+  if (value && value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) {
+    return value;
+  }
+
+  return "/dashboard";
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -15,9 +22,10 @@ export default function RegisterPage() {
     password: "",
   });
 
-    const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [settingsLoading, setSettingsLoading] = useState(true);
+  const [nextPath, setNextPath] = useState("/dashboard");
 
   const [registrationSettings, setRegistrationSettings] = useState({
     registrationEnabled: true,
@@ -30,6 +38,10 @@ export default function RegisterPage() {
     registrationSettings.studentRegistrationEnabled;
 
   useEffect(() => {
+    setNextPath(
+      safeNextPath(new URLSearchParams(window.location.search).get("next"))
+    );
+
     async function loadRegistrationSettings() {
       try {
         const response = await fetch(
@@ -69,7 +81,7 @@ export default function RegisterPage() {
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
   ) {
-        event.preventDefault();
+    event.preventDefault();
     setMessage("");
 
     if (settingsLoading) {
@@ -113,13 +125,18 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(nextPath);
     } catch {
       setMessage("Unable to connect. Please try again.");
     } finally {
       setLoading(false);
     }
   }
+
+  const loginHref =
+    nextPath === "/dashboard"
+      ? "/login"
+      : `/login?next=${encodeURIComponent(nextPath)}`;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
@@ -135,117 +152,118 @@ export default function RegisterPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-  {settingsLoading && (
-    <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
-      Checking registration availability...
-    </p>
-  )}
-
-  {!settingsLoading && !registrationAvailable && (
-    <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-      Student registration is currently unavailable. Please contact the platform administrator.
-    </p>
-  )}
-
-  <fieldset
-    disabled={settingsLoading || !registrationAvailable || loading}
-    className="space-y-5"
-  >
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Full Name
-            </label>
-
-            <input
-              type="text"
-              required
-              autoComplete="name"
-              value={form.name}
-              onChange={(event) =>
-                updateField("name", event.target.value)
-              }
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
-              placeholder="Enter your full name"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Email Address
-            </label>
-
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={form.email}
-              onChange={(event) =>
-                updateField("email", event.target.value)
-              }
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
-              placeholder="Enter your email"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              {registrationSettings.usernameRequired
-  ? "Username (Required)"
-  : "Username (Optional)"}
-            </label>
-
-            <input
-              type="text"
-              required={registrationSettings.usernameRequired}
-              autoComplete="username"
-              value={form.username}
-              onChange={(event) =>
-                updateField("username", event.target.value)
-              }
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
-              placeholder="Choose a username"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              Password
-            </label>
-
-            <input
-              type="password"
-              required
-              minLength={12}
-              autoComplete="new-password"
-              value={form.password}
-              onChange={(event) =>
-                updateField("password", event.target.value)
-              }
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
-              placeholder="At least 12 characters"
-            />
-          </div>
-
-          {message && (
-            <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-              {message}
+          {settingsLoading && (
+            <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+              Checking registration availability...
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={loading || settingsLoading || !registrationAvailable}
-            className="w-full rounded-xl bg-blue-900 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+          {!settingsLoading && !registrationAvailable && (
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+              Student registration is currently unavailable. Please contact
+              the platform administrator.
+            </p>
+          )}
+
+          <fieldset
+            disabled={settingsLoading || !registrationAvailable || loading}
+            className="space-y-5"
           >
-            {loading ? "Creating Account..." : "Create Account"}
-          </button>
-            </fieldset>
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Full Name
+              </label>
+
+              <input
+                type="text"
+                required
+                autoComplete="name"
+                value={form.name}
+                onChange={(event) =>
+                  updateField("name", event.target.value)
+                }
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
+                placeholder="Enter your full name"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Email Address
+              </label>
+
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={form.email}
+                onChange={(event) =>
+                  updateField("email", event.target.value)
+                }
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
+                placeholder="Enter your email"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                {registrationSettings.usernameRequired
+                  ? "Username (Required)"
+                  : "Username (Optional)"}
+              </label>
+
+              <input
+                type="text"
+                required={registrationSettings.usernameRequired}
+                autoComplete="username"
+                value={form.username}
+                onChange={(event) =>
+                  updateField("username", event.target.value)
+                }
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
+                placeholder="Choose a username"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Password
+              </label>
+
+              <input
+                type="password"
+                required
+                minLength={12}
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(event) =>
+                  updateField("password", event.target.value)
+                }
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-700"
+                placeholder="At least 12 characters"
+              />
+            </div>
+
+            {message && (
+              <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                {message}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || settingsLoading || !registrationAvailable}
+              className="w-full rounded-xl bg-blue-900 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? "Creating Account..." : "Create Account"}
+            </button>
+          </fieldset>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Already have an account?{" "}
           <Link
-            href="/login"
+            href={loginHref}
             className="font-semibold text-blue-800 hover:underline"
           >
             Log in

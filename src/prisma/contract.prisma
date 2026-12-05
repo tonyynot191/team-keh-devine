@@ -2,19 +2,25 @@
 // use prisma-8
 
 model User {
-  id           Int       @id @default(autoincrement())
-  email        String    @unique
-  username     String?   @unique
-  passwordHash String
-  name         String?
-  role         String    @default("STUDENT")
-  isActive     Boolean   @default(true)
+  id                    Int       @id @default(autoincrement())
+  email                 String    @unique
+  username              String?   @unique
+  passwordHash          String
+  name                  String?
+  role                  String    @default("STUDENT")
+  isActive              Boolean   @default(true)
 
-  websites     Website[]
-  ticketOrders TicketOrder[]
+  websites              Website[]
+  ticketOrders          TicketOrder[]
+  notifications         Notification[]
+  notificationDevices   NotificationDevice[]
+  sessions              UserSession[]
+  notificationPreference UserNotificationPreference?
+  accommodations        Accommodation[]
+  activityLogs          ActivityLog[]
 
-  createdAt    DateTime  @default(now()) @onCreate(now())
-  updatedAt    temporal.UpdatedAt
+  createdAt             DateTime  @default(now()) @onCreate(now())
+  updatedAt             temporal.UpdatedAt
 }
 
 model Website {
@@ -65,6 +71,7 @@ model WebsiteSection {
   createdAt   DateTime  @default(now()) @onCreate(now())
   updatedAt   temporal.UpdatedAt
 }
+
 model LoginAttempt {
   id              Int      @id @default(autoincrement())
   identifier      String   @unique
@@ -75,6 +82,7 @@ model LoginAttempt {
   createdAt       DateTime @default(now()) @onCreate(now())
   updatedAt       temporal.UpdatedAt
 }
+
 model Announcement {
   id          Int      @id @default(autoincrement())
   title       String
@@ -83,30 +91,31 @@ model Announcement {
   category    String
   status      String   @default("DRAFT")
   publishedAt DateTime?
+
+
   createdAt   DateTime @default(now()) @onCreate(now())
   updatedAt   temporal.UpdatedAt
-
-    media MediaAsset[]
 }
 
 model Event {
-  id          Int      @id @default(autoincrement())
-  title       String
-  description String
-  category    String
-  venue       String
-  startDate   DateTime
-  endDate     DateTime?
-  status      String   @default("DRAFT")
-  publishedAt DateTime?
-  createdAt   DateTime @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String
+  category     String
+  venue        String
+  startDate    DateTime
+  endDate      DateTime?
+  status       String   @default("DRAFT")
+  publishedAt  DateTime?
 
-  media       MediaAsset[]
-  ticketTypes TicketType[]
+  ticketTypes  TicketType[]
   ticketOrders TicketOrder[]
-  tickets     EventTicket[]
+  tickets      EventTicket[]
+
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
 }
+
 model MediaAsset {
   id             Int          @id @default(autoincrement())
   type           String
@@ -124,81 +133,85 @@ model MediaAsset {
   eventId        Int?
   event          Event?       @relation(fields: [eventId], references: [id])
 
+
   createdAt      DateTime     @default(now()) @onCreate(now())
   updatedAt      temporal.UpdatedAt
 }
 
 model TicketType {
-  id              Int          @id @default(autoincrement())
-  name            String
-  description     String?
-  priceKobo       Int          @default(0)
-  currency        String       @default("NGN")
-  quantity        Int
-  salesStart      DateTime?
-  salesEnd        DateTime?
-  isActive        Boolean      @default(true)
+  id          Int          @id @default(autoincrement())
+  name        String
+  description String?
+  priceKobo   Int          @default(0)
+  currency    String       @default("NGN")
+  quantity    Int
+  salesStart  DateTime?
+  salesEnd    DateTime?
+  isActive    Boolean      @default(true)
 
-  eventId         Int
-  event           Event        @relation(fields: [eventId], references: [id])
+  eventId     Int
+  event       Event        @relation(fields: [eventId], references: [id])
 
-  tickets         EventTicket[]
+  tickets     EventTicket[]
 
-  createdAt       DateTime     @default(now()) @onCreate(now())
-  updatedAt       temporal.UpdatedAt
+  createdAt   DateTime     @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
 }
 
 model TicketOrder {
-  id                 Int          @id @default(autoincrement())
-  orderNumber        String       @unique
-  totalAmountKobo    Int          @default(0)
-  currency           String       @default("NGN")
-  status             String       @default("PENDING_PAYMENT")
-  paymentStatus      String       @default("PENDING")
-  paymentProvider    String       @default("NONE")
-  paymentReference   String?      @unique
-  expiresAt           DateTime?
-  purchaserName      String
-  purchaserEmail     String
+  id               Int          @id @default(autoincrement())
+  orderNumber      String       @unique
+  totalAmountKobo  Int          @default(0)
+  currency         String       @default("NGN")
+  status           String       @default("PENDING_PAYMENT")
+  paymentStatus    String       @default("PENDING")
+  paymentProvider  String       @default("NONE")
+  paymentReference String?      @unique
+  expiresAt        DateTime?
+  purchaserName    String
+  purchaserEmail   String
 
-  eventId            Int
-  event              Event        @relation(fields: [eventId], references: [id])
+  eventId          Int
+  event             Event        @relation(fields: [eventId], references: [id])
 
-  userId             Int
-  user               User         @relation(fields: [userId], references: [id])
+  userId           Int
+  user             User         @relation(fields: [userId], references: [id])
 
-  tickets            EventTicket[]
+  tickets          EventTicket[]
 
-  createdAt          DateTime     @default(now()) @onCreate(now())
-  updatedAt          temporal.UpdatedAt
+  createdAt        DateTime     @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
 }
 
 model EventTicket {
-  id             Int          @id @default(autoincrement())
-  ticketNumber   String       @unique
-  qrToken        String       @unique
-  status         String       @default("PENDING_PAYMENT")
-  checkedInAt    DateTime?
+  id           Int          @id @default(autoincrement())
+  ticketNumber String       @unique
+  qrToken      String       @unique
+  status       String       @default("PENDING_PAYMENT")
+  checkedInAt  DateTime?
 
-  eventId        Int
-  event          Event        @relation(fields: [eventId], references: [id])
+  eventId      Int
+  event        Event        @relation(fields: [eventId], references: [id])
 
-  ticketTypeId   Int
-  ticketType     TicketType   @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId Int
+  ticketType   TicketType   @relation(fields: [ticketTypeId], references: [id])
 
-  orderId        Int
-  order          TicketOrder  @relation(fields: [orderId], references: [id])
+  orderId      Int
+  order        TicketOrder  @relation(fields: [orderId], references: [id])
 
-  createdAt      DateTime     @default(now()) @onCreate(now())
-  updatedAt      temporal.UpdatedAt
+  createdAt    DateTime     @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
 }
+
 model PlatformSetting {
   id        Int      @id @default(autoincrement())
   category  String   @unique
   value     String
+
   createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 }
+
 model Department {
   id          Int      @id @default(autoincrement())
   name        String
@@ -238,4 +251,146 @@ model AcademicLevel {
 
   createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
+}
+
+model Notification {
+  id               Int      @id @default(autoincrement())
+  title            String
+  message          String
+  type             String   @default("GENERAL")
+  link             String?
+  isVisibleInApp   Boolean  @default(true)
+  isRead           Boolean  @default(false)
+  readAt           DateTime?
+
+  userId           Int
+  user             User     @relation(fields: [userId], references: [id])
+
+  deliveries       NotificationDelivery[]
+
+  createdAt        DateTime @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+}
+
+model NotificationDevice {
+  id         Int      @id @default(autoincrement())
+  platform   String
+
+  // Legacy FCM registration token. Nullable for FID-only registrations.
+  token      String?  @unique
+
+  // Firebase Installation ID used by the newer FCM registration API.
+  fid        String?  @unique
+
+  deviceName String?
+  isActive   Boolean  @default(true)
+  lastSeenAt DateTime @default(now())
+
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+
+  deliveries NotificationDelivery[]
+
+  createdAt  DateTime @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+}
+
+model UserNotificationPreference {
+  id                          Int      @id @default(autoincrement())
+  emailNotificationsEnabled   Boolean  @default(false)
+  pushNotificationsEnabled    Boolean  @default(false)
+  inAppNotificationsEnabled   Boolean  @default(true)
+  welcomeEmailsEnabled        Boolean  @default(true)
+  accountNotificationsEnabled Boolean  @default(true)
+  eventNotificationsEnabled   Boolean  @default(true)
+  ticketNotificationsEnabled  Boolean  @default(true)
+  adminNotificationsEnabled   Boolean  @default(true)
+  maintenanceNotificationsEnabled Boolean @default(true)
+
+  userId                      Int      @unique
+  user                        User     @relation(fields: [userId], references: [id])
+
+  createdAt                   DateTime @default(now()) @onCreate(now())
+  updatedAt                   temporal.UpdatedAt
+}
+
+model NotificationDelivery {
+  id                Int      @id @default(autoincrement())
+  channel           String
+  status            String   @default("PENDING")
+  provider          String?
+  providerMessageId String?
+  providerEventAt   DateTime?
+  attempts          Int      @default(0)
+  lastAttemptAt     DateTime?
+  deliveredAt       DateTime?
+  failedAt          DateTime?
+  error             String?
+
+  notificationId   Int
+  notification     Notification @relation(fields: [notificationId], references: [id])
+
+  deviceId          Int?
+  device            NotificationDevice? @relation(fields: [deviceId], references: [id])
+
+  createdAt         DateTime @default(now()) @onCreate(now()
+  )
+  updatedAt         temporal.UpdatedAt
+}
+model UserSession {
+  id                Int       @id @default(autoincrement())
+  tokenHash         String    @unique
+  deviceName        String?
+  platform          String    @default("WEB")
+  lastUsedAt        DateTime  @default(now())
+  expiresAt         DateTime
+  absoluteExpiresAt DateTime
+  revokedAt         DateTime?
+
+  userId            Int
+  user              User      @relation(fields: [userId], references: [id])
+
+  createdAt         DateTime  @default(now()) @onCreate(now())
+}
+model Accommodation {
+  id                 Int         @id @default(autoincrement())
+  title              String
+  slug               String      @unique
+  type               String
+  location           String
+  address            String?
+  description        String
+  facilities         String?
+  photoUrls          String?
+  rentAmountKobo     Int?
+  currency           String      @default("NGN")
+  paymentPeriod      String?
+  availabilityStatus String      @default("AVAILABLE")
+  status             String      @default("DRAFT")
+  contactName        String?
+  contactPhone       String?
+  contactEmail       String?
+  publishedAt        DateTime?
+
+  createdById        Int?
+  createdBy          User?       @relation(fields: [createdById], references: [id])
+
+
+  createdAt          DateTime    @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+}
+
+model ActivityLog {
+  id          Int       @id @default(autoincrement())
+  action      String
+  entityType  String
+  entityId    Int?
+  description String
+  metadata    String?
+  platform    String    @default("WEB")
+
+  userId      Int?
+  user        User?     @relation(fields: [userId], references: [id])
+
+  createdAt   DateTime  @default(now()) @onCreate(now())
 }

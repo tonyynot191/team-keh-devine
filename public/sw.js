@@ -1,6 +1,99 @@
-
-const CACHE_NAME = "team-keh-devine-static-v1";
+﻿
+const CACHE_NAME = "team-keh-devine-static-v3";
 const OFFLINE_URL = "/offline.html";
+
+// Handle notification clicks before importing Firebase.
+// This prevents Firebase from overriding our navigation handler.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+
+  const link = event.notification.data?.link;
+
+  if (
+    typeof link !== "string" ||
+    !link.startsWith("/") ||
+    link.startsWith("//") ||
+    link.includes("\\")
+  ) {
+    return;
+  }
+
+  const destination = new URL(link, self.location.origin);
+
+  if (destination.origin !== self.location.origin) return;
+
+  event.waitUntil(
+    self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true,
+    }).then(async (clients) => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          await client.navigate(destination.href);
+          return client.focus();
+        }
+      }
+
+      return self.clients.openWindow(destination.href);
+    })
+  );
+});
+
+// Firebase background notification support.
+// If the Firebase CDN is unavailable, offline functionality
+// and the rest of the service worker will continue working.
+let firebaseMessaging = null;
+
+try {
+  importScripts(
+    "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"
+  );
+
+  importScripts(
+    "https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js"
+  );
+
+  firebase.initializeApp({
+    apiKey: "AIzaSyAVzhdULbyAHESo1JVaI-ktgjdU6zhZZIY",
+    authDomain: "team-keh-devine.firebaseapp.com",
+    projectId: "team-keh-devine",
+    storageBucket: "team-keh-devine.firebasestorage.app",
+    messagingSenderId: "703380323801",
+    appId: "1:703380323801:web:267259d63c7fb0468badc8",
+  });
+
+  firebaseMessaging = firebase.messaging();
+
+  firebaseMessaging.onBackgroundMessage((payload) => {
+    // Firebase automatically displays notification payloads.
+    // Avoid displaying a duplicate notification.
+    if (payload.notification) return;
+
+    const title = payload.data?.title || "Team Keh & Devine";
+
+    const options = {
+      body:
+        payload.data?.message ||
+        "You have a new notification.",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      data: {
+        link: payload.data?.link || "/dashboard/notifications",
+      },
+    };
+
+    return self.registration.showNotification(title, options);
+  });
+
+  console.log("Firebase background messaging initialized.");
+} catch (error) {
+  firebaseMessaging = null;
+
+  console.warn(
+    "Firebase background messaging is unavailable:",
+    error
+  );
+}
 
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -61,12 +154,18 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request).catch(async () => {
         const cache = await caches.open(CACHE_NAME);
+
         return (
           (await cache.match(OFFLINE_URL)) ||
-          new Response("You are offline. Please reconnect and try again.", {
-            status: 503,
-            headers: { "Content-Type": "text/plain" },
-          })
+          new Response(
+            "You are offline. Please reconnect and try again.",
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "text/plain",
+              },
+            }
+          )
         );
       })
     );
@@ -74,7 +173,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache only Next.js static build assets and the approved PWA icons.
+  // Cache only Next.js static build assets and approved PWA icons.
   const isNextStatic = url.pathname.startsWith("/_next/static/");
 
   const isPwaIcon = [
@@ -102,3 +201,4 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+

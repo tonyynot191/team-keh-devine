@@ -1,9 +1,16 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
+function safeNextPath(value: string | null) {
+  if (value && value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) {
+    return value;
+  }
+
+  return "/dashboard";
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +19,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [nextPath, setNextPath] = useState("/dashboard");
+
+  useEffect(() => {
+    setNextPath(
+      safeNextPath(new URLSearchParams(window.location.search).get("next"))
+    );
+  }, []);
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
@@ -36,13 +50,18 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(nextPath);
     } catch {
       setMessage("Unable to connect. Please try again.");
     } finally {
       setLoading(false);
     }
   }
+
+  const registerHref =
+    nextPath === "/dashboard"
+      ? "/register"
+      : `/register?next=${encodeURIComponent(nextPath)}`;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
@@ -108,7 +127,7 @@ export default function LoginPage() {
         <p className="mt-6 text-center text-sm text-slate-600">
           Don't have an account?{" "}
           <Link
-            href="/register"
+            href={registerHref}
             className="font-semibold text-blue-800 hover:underline"
           >
             Create Account

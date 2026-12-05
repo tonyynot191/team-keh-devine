@@ -67,9 +67,11 @@ export default function EventsTicketingSettingsPanel() {
       );
 
       if (savedSettings) {
-        setSettings({
+                setSettings({
           ...defaultSettings,
           ...savedSettings.value,
+          requireLoginToPurchase: true,
+          defaultCurrency: "NGN",
         });
       }
     } catch (err) {
@@ -130,9 +132,13 @@ export default function EventsTicketingSettingsPanel() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
+                body: JSON.stringify({
           category: "EVENTS_TICKETING",
-          value: settings,
+          value: {
+            ...settings,
+            requireLoginToPurchase: true,
+            defaultCurrency: "NGN",
+          },
         }),
       });
 
@@ -190,11 +196,7 @@ export default function EventsTicketingSettingsPanel() {
       title: "Enable Attendee Registration",
       description: "Allow attendees to register for available events.",
     },
-    {
-      key: "requireLoginToPurchase",
-      title: "Require Login for Ticket Purchases",
-      description: "Require users to sign in before purchasing tickets.",
-    },
+    
     {
       key: "allowMultipleTickets",
       title: "Allow Multiple Tickets per Order",
@@ -272,6 +274,16 @@ export default function EventsTicketingSettingsPanel() {
             ))}
           </section>
 
+                    <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
+              <p className="text-sm font-semibold text-blue-900">
+                Login Required for Ticket Purchases
+              </p>
+              <p className="mt-1 text-xs leading-5 text-blue-800">
+                Students must sign in before registering for tickets.
+                Guest checkout is not currently supported.
+              </p>
+            </div> 
+
           <section className="space-y-5 border-t border-slate-100 pt-6">
             <div>
               <h4 className="font-semibold text-slate-900">
@@ -335,19 +347,19 @@ export default function EventsTicketingSettingsPanel() {
                 }
               />
               <p className="mt-1 text-xs text-slate-500">
-                This value is a policy setting. Actual cancellation enforcement
-                will be connected to the booking workflow.
+                Cancellations are restricted according to this deadline before the event starts.
               </p>
             </div>
           </section>
 
-          <section className="max-w-md space-y-4 border-t border-slate-100 pt-6">
+                    <section className="max-w-md space-y-4 border-t border-slate-100 pt-6">
             <div>
               <h4 className="font-semibold text-slate-900">
                 Currency Configuration
               </h4>
               <p className="mt-1 text-xs text-slate-500">
-                Select the default currency for ticket price configuration.
+                The current ticket pricing and order system supports Nigerian
+                Naira only.
               </p>
             </div>
 
@@ -355,17 +367,13 @@ export default function EventsTicketingSettingsPanel() {
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Default Currency
               </label>
-              <select
-                className={inputClass}
-                value={settings.defaultCurrency}
-                onChange={(event) =>
-                  updateSetting("defaultCurrency", event.target.value)
-                }
-              >
-                <option value="NGN">Nigerian Naira (NGN)</option>
-                <option value="USD">US Dollar (USD)</option>
-                <option value="GBP">British Pound (GBP)</option>
-              </select>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
+                Nigerian Naira (NGN)
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Additional currencies will become available when multi-currency
+                pricing and payment support are implemented.
+              </p>
             </div>
           </section>
 

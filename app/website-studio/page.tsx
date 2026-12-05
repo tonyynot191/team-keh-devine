@@ -1,10 +1,12 @@
-
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
 import StudioClient from "./StudioClient";
 
 async function ProtectedStudio() {
+  await connection();
+
   const user = await getAuthenticatedUser();
 
   if (!user) {

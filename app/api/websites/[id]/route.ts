@@ -1,5 +1,7 @@
-import { db } from "@/src/prisma/db";
+
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { createNotification } from "@/lib/notifications";
+import { db } from "@/src/prisma/db";
 
 const headers = { "Cache-Control": "no-store, private" };
 
@@ -7,102 +9,31 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-async function getOwnedWebsite(id: number, ownerId: number) {
-  return db.orm.public.Website
-    .where({ id, ownerId })
-    .first();
-}
+export async function PATCH(request: Request, context: RouteContext) {
+  const user = await getAuthenticatedUser();
 
-export async function GET(_request: Request, context: RouteContext) {
-  try {
-    const user = await getAuthenticatedUser();
-
-    if (!user) {
-      return Response.json(
-        { success: false, message: "Please log in first." },
-        { status: 401, headers }
-      );
-    }
-
-    const { id: rawId } = await context.params;
-    const id = Number(rawId);
-
-    if (!Number.isSafeInteger(id) || id <= 0) {
-      return Response.json(
-        { success: false, message: "Invalid website ID." },
-        { status: 400, headers }
-      );
-    }
-
-    const website = await getOwnedWebsite(id, user.id);
-
-    if (!website) {
-      return Response.json(
-        { success: false, message: "Website not found." },
-        { status: 404, headers }
-      );
-    }
-
-    const pages = await db.orm.public.WebsitePage
-      .where({ websiteId: website.id })
-      .all();
-
-    const pagesWithSections = await Promise.all(
-      pages.map(async (page) => {
-        const sections = await db.orm.public.WebsiteSection
-          .where({ pageId: page.id })
-          .all();
-
-        return { ...page, sections };
-      })
-    );
-
+  if (!user) {
     return Response.json(
-      {
-        success: true,
-        website: {
-          ...website,
-          pages: pagesWithSections,
-        },
-      },
-      { headers }
-    );
-  } catch (error) {
-    console.error("Get website error:", error);
-    return Response.json(
-      { success: false, message: "Unable to retrieve website." },
-      { status: 500, headers }
+      { success: false, message: "Please log in first." },
+      { status: 401, headers }
     );
   }
-}
 
-export async function PATCH(request: Request, context: RouteContext) {
+  if (user.role !== "ADMIN") {
+    return Response.json(
+      { success: false, message: "Administrator access required." },
+      { status: 403, headers }
+    );
+  }
+
   try {
-    const user = await getAuthenticatedUser();
-
-    if (!user) {
-      return Response.json(
-        { success: false, message: "Please log in first." },
-        { status: 401, headers }
-      );
-    }
-
     const { id: rawId } = await context.params;
     const id = Number(rawId);
 
-    if (!Number.isSafeInteger(id) || id <= 0) {
+    if (!Number.isSafeInteger(id) || id < 1) {
       return Response.json(
         { success: false, message: "Invalid website ID." },
         { status: 400, headers }
-      );
-    }
-
-    const existing = await getOwnedWebsite(id, user.id);
-
-    if (!existing) {
-      return Response.json(
-        { success: false, message: "Website not found." },
-        { status: 404, headers }
       );
     }
 
@@ -125,17 +56,42 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const data = body as Record<string, unknown>;
+    const allowedKeys = ["name", "description", "status"];
+
+    if (
+      Object.keys(data).length === 0 ||
+      Object.keys(data).some((key) => !allowedKeys.includes(key))
+    ) {
+      return Response.json(
+        {
+          success: false,
+          message: "Only name, description and status can be updated.",
+        },
+        { status: 400, headers }
+      );
+    }
+
+    const existing = await db.orm.public.Website
+      .where({ id })
+      .first();
+
+    if (!existing) {
+      return Response.json(
+        { success: false, message: "Website project not found." },
+        { status: 404, headers }
+      );
+    }
+
     const updates: {
       name?: string;
       description?: string | null;
-      content?: string | null;
       status?: string;
     } = {};
 
-    if (Object.prototype.hasOwnProperty.call(data, "name")) {
+    if ("name" in data) {
       if (typeof data.name !== "string") {
         return Response.json(
-          { success: false, message: "Invalid website name." },
+          { success: false, message: "Website name must be text." },
           { status: 400, headers }
         );
       }
@@ -144,7 +100,10 @@ export async function PATCH(request: Request, context: RouteContext) {
 
       if (!name || name.length > 100) {
         return Response.json(
-          { success: false, message: "Website name must be between 1 and 100 characters." },
+          {
+            success: false,
+            message: "Website name is required and must be 100 characters or fewer.",
+          },
           { status: 400, headers }
         );
       }
@@ -152,13 +111,13 @@ export async function PATCH(request: Request, context: RouteContext) {
       updates.name = name;
     }
 
-    if (Object.prototype.hasOwnProperty.call(data, "description")) {
+    if ("description" in data) {
       if (
         data.description !== null &&
         typeof data.description !== "string"
       ) {
         return Response.json(
-          { success: false, message: "Invalid website description." },
+          { success: false, message: "Description must be text or null." },
           { status: 400, headers }
         );
       }
@@ -166,11 +125,14 @@ export async function PATCH(request: Request, context: RouteContext) {
       const description =
         typeof data.description === "string"
           ? data.description.trim()
-          : "";
+          : null;
 
-      if (description.length > 1000) {
+      if (description && description.length > 1000) {
         return Response.json(
-          { success: false, message: "Description must be 1,000 characters or fewer." },
+          {
+            success: false,
+            message: "Description must be 1,000 characters or fewer.",
+          },
           { status: 400, headers }
         );
       }
@@ -178,116 +140,93 @@ export async function PATCH(request: Request, context: RouteContext) {
       updates.description = description || null;
     }
 
-    if (Object.prototype.hasOwnProperty.call(data, "content")) {
-      if (data.content !== null && typeof data.content !== "string") {
+    if ("status" in data) {
+      if (
+        data.status !== "DRAFT" &&
+        data.status !== "ARCHIVED"
+      ) {
         return Response.json(
-          { success: false, message: "Invalid website content." },
+          {
+            success: false,
+            message: "Only DRAFT and ARCHIVED statuses are currently supported.",
+          },
           { status: 400, headers }
         );
       }
 
-      if (typeof data.content === "string" && data.content.length > 2000000) {
-        return Response.json(
-          { success: false, message: "Website content exceeds the 2 MB text limit. Your local draft is still available." },
-          { status: 413, headers }
-        );
-      }
-
-      updates.content = typeof data.content === "string" ? data.content : null;
+      updates.status = data.status;
     }
 
-    if (Object.prototype.hasOwnProperty.call(data, "status")) {
-      if (!["DRAFT", "ARCHIVED"].includes(String(data.status))) {
-        return Response.json(
-          { success: false, message: "Only DRAFT and ARCHIVED statuses are currently supported." },
-          { status: 400, headers }
-        );
-      }
-
-      updates.status = String(data.status);
-    }
-
-    if (Object.keys(updates).length === 0) {
-      return Response.json(
-        { success: false, message: "No valid changes were provided." },
-        { status: 400, headers }
-      );
-    }
-
-    const website = await db.orm.public.Website
-      .where({ id, ownerId: user.id })
+    await db.orm.public.Website
+      .where({ id })
       .update(updates);
 
-    if (!website) {
+    const updated = await db.orm.public.Website
+      .where({ id })
+      .first();
+
+    if (!updated) {
       return Response.json(
-        { success: false, message: "Website could not be updated." },
+        {
+          success: false,
+          message: "Website project could not be found after updating.",
+        },
         { status: 404, headers }
       );
+    }
+
+    // Notify the website owner only when the status actually changes.
+    if (
+      updates.status !== undefined &&
+      updates.status !== existing.status
+    ) {
+      const archived = updates.status === "ARCHIVED";
+
+      try {
+        await createNotification({
+          userId: existing.ownerId,
+          title: archived
+            ? "Your website has been archived"
+            : "Your website has been moved to draft",
+          message: archived
+            ? `Your website project "${updated.name}" has been archived by an administrator. Contact the platform administrators if you need assistance.`
+            : `Your website project "${updated.name}" has been moved to draft by an administrator.`,
+          type: "ACCOUNT",
+          link: "/dashboard",
+        });
+      } catch (notificationError) {
+        console.error(
+          "Website status notification error:",
+          notificationError
+        );
+      }
     }
 
     return Response.json(
       {
         success: true,
-        message: "Website updated successfully.",
-        website,
+        message: "Website project updated successfully.",
+        website: {
+          id: updated.id,
+          name: updated.name,
+          slug: updated.slug,
+          description: updated.description,
+          status: updated.status,
+          ownerId: updated.ownerId,
+          createdAt: updated.createdAt,
+          updatedAt: updated.updatedAt,
+        },
       },
       { headers }
     );
   } catch (error) {
-    console.error("Update website error:", error);
-    return Response.json(
-      { success: false, message: "Unable to update website." },
-      { status: 500, headers }
-    );
-  }
-}
-
-export async function DELETE(_request: Request, context: RouteContext) {
-  try {
-    const user = await getAuthenticatedUser();
-
-    if (!user) {
-      return Response.json(
-        { success: false, message: "Please log in first." },
-        { status: 401, headers }
-      );
-    }
-
-    const { id: rawId } = await context.params;
-    const id = Number(rawId);
-
-    if (!Number.isSafeInteger(id) || id <= 0) {
-      return Response.json(
-        { success: false, message: "Invalid website ID." },
-        { status: 400, headers }
-      );
-    }
-
-    const existing = await getOwnedWebsite(id, user.id);
-
-    if (!existing) {
-      return Response.json(
-        { success: false, message: "Website not found." },
-        { status: 404, headers }
-      );
-    }
-
-    const website = await db.orm.public.Website
-      .where({ id, ownerId: user.id })
-      .update({ status: "ARCHIVED" });
+    console.error("Admin website update error:", error);
 
     return Response.json(
       {
-        success: true,
-        message: "Website archived. Its pages and sections have been preserved.",
-        website,
+        success: false,
+        message: "Unable to update website project.",
       },
-      { headers }
-    );
-  } catch (error) {
-    console.error("Archive website error:", error);
-    return Response.json(
-      { success: false, message: "Unable to archive website." },
       { status: 500, headers }
     );
   }

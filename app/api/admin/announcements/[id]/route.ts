@@ -1,4 +1,6 @@
+
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { notifyActiveUsers } from "@/lib/notifications";
 import { db } from "@/src/prisma/db";
 
 const headers = { "Cache-Control": "no-store, private" };
@@ -96,7 +98,10 @@ export async function PATCH(request: Request, context: RouteContext) {
 
         if (!value || value.length > limits[field]) {
           return Response.json(
-            { success: false, message: `${field} is required and must be within its length limit.` },
+            {
+              success: false,
+              message: `${field} is required and must be within its length limit.`,
+            },
             { status: 400, headers }
           );
         }
@@ -125,6 +130,37 @@ export async function PATCH(request: Request, context: RouteContext) {
     const announcement = await db.orm.public.Announcement
       .where({ id })
       .first();
+
+    const finalStatus = updates.status ?? existing.status;
+
+    const publicContentChanged =
+      (updates.title !== undefined && updates.title !== existing.title) ||
+      (updates.summary !== undefined && updates.summary !== existing.summary) ||
+      (updates.content !== undefined && updates.content !== existing.content) ||
+      (updates.category !== undefined && updates.category !== existing.category);
+
+    const shouldNotify =
+      finalStatus === "PUBLISHED" &&
+      (existing.status !== "PUBLISHED" || publicContentChanged);
+
+    if (shouldNotify) {
+      try {
+        await notifyActiveUsers({
+          excludeUserId: user.id,
+          title:
+            existing.status === "PUBLISHED"
+              ? "Announcement updated"
+              : "New announcement",
+          message: announcement?.summary ?? existing.summary,
+          link: "/announcements",
+        });
+      } catch (notificationError) {
+        console.error(
+          "Announcement update notification error:",
+          notificationError
+        );
+      }
+    }
 
     return Response.json(
       { success: true, message: "Announcement updated.", announcement },

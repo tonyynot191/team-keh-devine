@@ -4,6 +4,10 @@ import { randomBytes, randomUUID } from "crypto";
 import { Client } from "pg";
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
 import { getEventsTicketingSettings } from "@/lib/events-ticketing-settings";
+import {
+  createNotification,
+  notifyAdministrators,
+} from "@/lib/notifications";
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, {
@@ -30,12 +34,14 @@ export async function POST(
       403
     );
   }
-    let settings;
+
+  let settings;
 
   try {
     settings = await getEventsTicketingSettings();
   } catch (error) {
     console.error("Unable to load ticketing settings:", error);
+
     return json(
       { error: "Ticket registration is temporarily unavailable." },
       500
@@ -78,7 +84,7 @@ export async function POST(
     return json({ error: "Select a valid ticket category." }, 400);
   }
 
-    if (
+  if (
     !Number.isSafeInteger(quantity) ||
     quantity < 1 ||
     quantity > settings.maxTicketsPerOrder ||
@@ -96,7 +102,11 @@ export async function POST(
 
   if (!process.env.DATABASE_URL) {
     console.error("DATABASE_URL is missing.");
-    return json({ error: "Ticket registration is temporarily unavailable." }, 500);
+
+    return json(
+      { error: "Ticket registration is temporarily unavailable." },
+      500
+    );
   }
 
   const client = new Client({
@@ -141,12 +151,20 @@ export async function POST(
 
     if (ticketType.eventStatus !== "PUBLISHED") {
       await client.query("ROLLBACK");
-      return json({ error: "This event is not available for registration." }, 404);
+
+      return json(
+        { error: "This event is not available for registration." },
+        404
+      );
     }
 
     if (!ticketType.isActive) {
       await client.query("ROLLBACK");
-      return json({ error: "This ticket category is no longer active." }, 400);
+
+      return json(
+        { error: "This ticket category is no longer active." },
+        400
+      );
     }
 
     if (
@@ -154,7 +172,11 @@ export async function POST(
       new Date(ticketType.eventStartDate).getTime() <= now.getTime()
     ) {
       await client.query("ROLLBACK");
-      return json({ error: "Registration for this event has closed." }, 400);
+
+      return json(
+        { error: "Registration for this event has closed." },
+        400
+      );
     }
 
     if (
@@ -162,7 +184,11 @@ export async function POST(
       new Date(ticketType.salesStart).getTime() > now.getTime()
     ) {
       await client.query("ROLLBACK");
-      return json({ error: "Ticket sales have not opened yet." }, 400);
+
+      return json(
+        { error: "Ticket sales have not opened yet." },
+        400
+      );
     }
 
     if (
@@ -170,7 +196,11 @@ export async function POST(
       new Date(ticketType.salesEnd).getTime() < now.getTime()
     ) {
       await client.query("ROLLBACK");
-      return json({ error: "Ticket sales have closed." }, 400);
+
+      return json(
+        { error: "Ticket sales have closed." },
+        400
+      );
     }
 
     const soldResult = await client.query(
@@ -187,6 +217,7 @@ export async function POST(
 
     if (remaining < quantity) {
       await client.query("ROLLBACK");
+
       return json(
         {
           error: "Not enough tickets remain in this category.",
@@ -205,22 +236,31 @@ export async function POST(
       !Number.isSafeInteger(totalAmountKobo)
     ) {
       await client.query("ROLLBACK");
-      return json({ error: "Invalid ticket pricing configuration." }, 500);
+
+      return json(
+        { error: "Invalid ticket pricing configuration." },
+        500
+      );
     }
 
     const isFree = totalAmountKobo === 0;
-        if (!isFree && !settings.ticketSalesEnabled) {
+
+    if (!isFree && !settings.ticketSalesEnabled) {
       await client.query("ROLLBACK");
+
       return json(
         { error: "Paid ticket sales are currently disabled." },
         403
       );
     }
+
     const orderStatus = isFree ? "CONFIRMED" : "PENDING_PAYMENT";
     const paymentStatus = isFree ? "NOT_REQUIRED" : "PENDING";
     const ticketStatus = isFree ? "CONFIRMED" : "PENDING_PAYMENT";
 
-    const orderNumber = `TKD-${randomUUID().replace(/-/g, "").toUpperCase()}`;
+    const orderNumber = `TKD-${randomUUID()
+      .replace(/-/g, "")
+      .toUpperCase()}`;
 
     const orderResult = await client.query(
       `
@@ -237,8 +277,13 @@ export async function POST(
           "userId"
         )
         VALUES ($1, $2, 'NGN', $3, $4, 'NONE', $5, $6, $7, $8)
-        RETURNING "id", "orderNumber", "totalAmountKobo", "status",
-                  "paymentStatus", "createdAt"
+        RETURNING
+          "id",
+          "orderNumber",
+          "totalAmountKobo",
+          "status",
+          "paymentStatus",
+          "createdAt"
       `,
       [
         orderNumber,
@@ -272,7 +317,12 @@ export async function POST(
             "orderId"
           )
           VALUES ($1, $2, $3, $4, $5, $6)
-          RETURNING "id", "ticketNumber", "qrToken", "status", "createdAt"
+          RETURNING
+            "id",
+            "ticketNumber",
+            "qrToken",
+            "status",
+            "createdAt"
         `,
         [
           ticketNumber,
@@ -287,7 +337,48 @@ export async function POST(
       tickets.push(ticketResult.rows[0]);
     }
 
+    // Commit the booking before attempting notifications.
     await client.query("COMMIT");
+
+    const studentNotification = createNotification({
+      userId: user.id,
+      title: isFree
+        ? "Ticket Registration Confirmed"
+        : "Ticket Order Reserved",
+      message: isFree
+        ? `Your registration for ${ticketType.eventTitle} is confirmed. Your order number is ${order.orderNumber}.`
+        : `Your ticket order for ${ticketType.eventTitle} has been reserved. Complete payment when payment becomes available. Your order number is ${order.orderNumber}.`,
+      type: "TICKET",
+      link: `/events/${eventId}`,
+    });
+
+    const administratorNotification = notifyAdministrators({
+      excludeUserId: user.id,
+      title: isFree
+        ? "New Free Ticket Registration"
+        : "New Ticket Order",
+      message: isFree
+        ? `A new free registration has been confirmed for ${ticketType.eventTitle}. Order: ${order.orderNumber}. Tickets: ${quantity}.`
+        : `A new ticket order for ${ticketType.eventTitle} is awaiting payment. Order: ${order.orderNumber}. Tickets: ${quantity}.`,
+      type: "TICKET",
+      link: `/events/${eventId}`,
+    });
+
+    const notificationResults = await Promise.allSettled([
+      studentNotification,
+      administratorNotification,
+    ]);
+
+    notificationResults.forEach((result, index) => {
+      if (result.status === "rejected") {
+        console.error(
+          index === 0
+            ? "Unable to create student ticket notification:"
+            : "Unable to notify administrators about the new ticket order:",
+          result.reason
+        );
+      }
+    });
 
     return json(
       {
@@ -325,7 +416,10 @@ export async function POST(
     console.error("Student ticket order error:", error);
 
     return json(
-      { error: "Unable to complete ticket registration. Please try again." },
+      {
+        error:
+          "Unable to complete ticket registration. Please try again.",
+      },
       500
     );
   } finally {

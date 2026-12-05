@@ -1,5 +1,6 @@
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
+import { notifyActiveUsers } from "@/lib/notifications";
 
 const headers = { "Cache-Control": "no-store, private" };
 
@@ -98,6 +99,21 @@ export async function POST(request: Request) {
       status,
       publishedAt: status === "PUBLISHED" ? new Date() : null,
     });
+        if (status === "PUBLISHED") {
+      try {
+        await notifyActiveUsers({
+          excludeUserId: user.id,
+          title,
+          message: summary,
+          link: "/announcements",
+        });
+      } catch (notificationError) {
+        console.error(
+          "Announcement notification error:",
+          notificationError
+        );
+      }
+    }
 
     return Response.json(
       {

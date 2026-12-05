@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import AcademicSettingsPanel from "./AcademicSettingsPanel";
 import EventsTicketingSettingsPanel from "./EventsTicketingSettingsPanel";
+import NotificationSettingsPanel from "./NotificationSettingsPanel";
+import SecuritySettingsPanel from "./SecuritySettingsPanel";
 
 type SettingsCategory =
   | "GENERAL"
@@ -783,8 +785,12 @@ async function saveUserManagement() {
                               ) : activeCategory === "ACADEMIC" ? (
             <AcademicSettingsPanel />
           ) : activeCategory === "EVENTS_TICKETING" ? (
-            <EventsTicketingSettingsPanel />
-          ) : (
+  <EventsTicketingSettingsPanel />
+) : activeCategory === "NOTIFICATIONS" ? (
+  <NotificationSettingsPanel />
+) : activeCategory === "SECURITY" ? (
+  <SecuritySettingsPanel />
+) : (
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-12 text-center">
               <h3 className="font-semibold text-slate-800">
                 {activeModule?.title}

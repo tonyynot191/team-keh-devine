@@ -1,6 +1,8 @@
 
 import { db } from "@/src/prisma/db";
 import { createSession } from "@/lib/auth/session";
+import { getSecuritySettings } from "@/lib/auth/security-settings";
+import { createNotification } from "@/lib/notifications";
 import bcrypt from "bcryptjs";
 type UserManagementSettings = {
   registrationEnabled?: boolean;
@@ -84,14 +86,16 @@ export async function POST(request: Request) {
       );
     }
 
+    const securitySettings = await getSecuritySettings();
+
     if (
-      password.length < 12 ||
+      password.length < securitySettings.minimumPasswordLength ||
       Buffer.byteLength(password, "utf8") > 72
     ) {
       return Response.json(
         {
           success: false,
-          message: "Password must be at least 12 characters and no more than 72 bytes.",
+          message: "Password must be at least ${securitySettings.minimumPasswordLength} characters and no more than 72 bytes.",
         },
         { status: 400 }
       );
@@ -149,7 +153,23 @@ export async function POST(request: Request) {
 
     await createSession(user.id);
 
-    return Response.json(
+    try {
+      await createNotification({
+        userId: user.id,
+        title: "Welcome to Team Keh & Devine!",
+        message: `Welcome${user.name ? `, ${user.name}` : ""}! Your account has been created successfully. Explore the platform and enjoy its features.`,
+        type: "ACCOUNT",
+        link: "/dashboard",
+        welcomeEmail: true,
+      });
+    } catch (notificationError) {
+      console.error(
+        "Welcome notification creation error:",
+        notificationError
+      );
+    }
+
+return Response.json(
       {
         success: true,
         message: "Your account has been created successfully.",

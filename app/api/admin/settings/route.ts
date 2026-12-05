@@ -14,6 +14,58 @@ const ALLOWED_CATEGORIES = new Set([
   "SECURITY",
 ]);
 
+const SECURITY_RANGES = {
+  minimumPasswordLength: [12, 64],
+  maxFailedLoginAttempts: [3, 10],
+  loginAttemptWindowMinutes: [5, 60],
+  loginBlockDurationMinutes: [5, 1440],
+  sessionDurationDays: [1, 30],
+} as const;
+
+const NOTIFICATION_SETTING_KEYS = new Set([
+  "emailNotificationsEnabled",
+  "pushNotificationsEnabled",
+  "inAppNotificationsEnabled",
+  "welcomeEmailsEnabled",
+  "accountNotificationsEnabled",
+  "eventNotificationsEnabled",
+  "ticketNotificationsEnabled",
+  "adminNotificationsEnabled",
+  "maintenanceNotificationsEnabled",
+]);
+
+function validateSecuritySettings(value: Record<string, unknown>) {
+  for (const [field, range] of Object.entries(SECURITY_RANGES)) {
+    const settingValue = value[field];
+    const [minimum, maximum] = range;
+
+    if (
+      typeof settingValue !== "number" ||
+      !Number.isInteger(settingValue) ||
+      settingValue < minimum ||
+      settingValue > maximum
+    ) {
+      return `${field} must be an integer between ${minimum} and ${maximum}.`;
+    }
+  }
+
+  return null;
+}
+
+function validateNotificationSettings(value: Record<string, unknown>) {
+  for (const [key, settingValue] of Object.entries(value)) {
+    if (!NOTIFICATION_SETTING_KEYS.has(key)) {
+      return `Unknown notification setting: ${key}.`;
+    }
+
+    if (typeof settingValue !== "boolean") {
+      return `${key} must be true or false.`;
+    }
+  }
+
+  return null;
+}
+
 async function getAdmin() {
   const user = await getAuthenticatedUser();
 
@@ -118,6 +170,31 @@ export async function PUT(request: Request) {
         { success: false, message: "Settings value must be a JSON object." },
         { status: 400, headers }
       );
+    }
+
+    const settingsValue = value as Record<string, unknown>;
+
+    if (category === "SECURITY") {
+      const validationError = validateSecuritySettings(settingsValue);
+
+      if (validationError) {
+        return Response.json(
+          { success: false, message: validationError },
+          { status: 400, headers }
+        );
+      }
+    }
+
+    if (category === "NOTIFICATIONS") {
+      const validationError =
+        validateNotificationSettings(settingsValue);
+
+      if (validationError) {
+        return Response.json(
+          { success: false, message: validationError },
+          { status: 400, headers }
+        );
+      }
     }
 
     const serializedValue = JSON.stringify(value);

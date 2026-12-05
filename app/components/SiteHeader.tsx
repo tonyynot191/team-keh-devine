@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import NotificationBell from "@/app/components/NotificationBell";
 
 const mainLinks = [
   { name: "Freshers' Hub", href: "/freshers-hub" },
@@ -183,7 +184,8 @@ useEffect(() => {
             <path d="M5 15 15 5M6 5h9v9" />
           </svg>
         </Link>
-
+        {/* NOTIFICATION BELL */}
+       <NotificationBell />
         {/* TABLET AND MOBILE MENU BUTTON */}
         <button
           type="button"

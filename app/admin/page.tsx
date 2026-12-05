@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/src/prisma/db";
 import { requireRole } from "@/lib/auth/permissions";
+import { connection } from "next/server";
 
 
 function StatCard({
@@ -26,6 +27,8 @@ function StatCard({
 }
 
 async function AdminContent() {
+  await connection();
+
   const access = await requireRole(["ADMIN"]);
 
   if (!access.authorized) {
@@ -208,6 +211,7 @@ async function AdminContent() {
               ["User Management", "Manage accounts, roles and access."],
               ["Website Management", "Review and manage website projects."],
               ["Content Management", "Manage announcements, events and pages."],
+              ["Accommodation Management", "Create and manage student accommodation listings."],
               ["Attendee Management", "Review registrations and verify event tickets."],
               ["Platform Settings", "Configure platform-wide settings."],
               ["Activity Logs", "Review important administrative activity."],
@@ -239,6 +243,13 @@ async function AdminContent() {
   >
     Open Content Management
   </Link>
+) : title === "Accommodation Management" ? (
+  <Link
+    href="/admin/accommodation"
+    className="mt-4 inline-flex rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+  >
+    Open Accommodation Management
+  </Link>
 ) : title === "Attendee Management" ? (
   <Link
     href="/admin/attendees"
@@ -252,6 +263,13 @@ async function AdminContent() {
     className="mt-4 inline-flex rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
   >
     Open Platform Settings
+  </Link>
+) : title === "Activity Logs" ? (
+  <Link
+    href="/admin/activity-logs"
+    className="mt-4 inline-flex rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+  >
+    Open Activity Logs
   </Link>
 ) : (
   <p className="mt-4 text-xs font-semibold text-blue-700">
@@ -282,3 +300,6 @@ export default function AdminPage() {
     </Suspense>
   );
 }
+
+
+

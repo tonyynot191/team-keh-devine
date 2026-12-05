@@ -1,6 +1,11 @@
+
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 import { getEventsTicketingSettings } from "@/lib/events-ticketing-settings";
+import {
+  createNotification,
+  notifyActiveUsers,
+} from "@/lib/notifications";
 
 const headers = { "Cache-Control": "no-store, private" };
 
@@ -83,21 +88,25 @@ export async function POST(request: Request) {
         ? new Date(data.endDate)
         : null;
     const status = data.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+
     const settings = await getEventsTicketingSettings();
 
-if (!settings.eventCreationEnabled) {
-  return Response.json(
-    { success: false, message: "Event creation is currently disabled by the administrator." },
-    { status: 403, headers }
-  );
-}
+    if (!settings.eventCreationEnabled) {
+      return Response.json(
+        {
+          success: false,
+          message: "Event creation is currently disabled by the administrator.",
+        },
+        { status: 403, headers }
+      );
+    }
 
-if (status === "PUBLISHED" && !settings.publicEventPublishingEnabled) {
-  return Response.json(
-    { success: false, message: "Public event publishing is currently disabled." },
-    { status: 403, headers }
-  );
-}
+    if (status === "PUBLISHED" && !settings.publicEventPublishingEnabled) {
+      return Response.json(
+        { success: false, message: "Public event publishing is currently disabled." },
+        { status: 403, headers }
+      );
+    }
 
     if (
       !title || title.length > 200 ||
@@ -124,6 +133,43 @@ if (status === "PUBLISHED" && !settings.publicEventPublishingEnabled) {
       status,
       publishedAt: status === "PUBLISHED" ? new Date() : null,
     });
+
+    // Notify the administrator who created the event.
+    try {
+      await createNotification({
+        userId: user.id,
+        title: status === "PUBLISHED" ? "Event Published" : "Event Created",
+        message:
+          status === "PUBLISHED"
+            ? `Your event "${title}" has been published successfully.`
+            : `Your event "${title}" has been created and saved as a draft.`,
+        type: "ADMIN",
+        link: `/events/${event.id}`,
+      });
+    } catch (notificationError) {
+      console.error(
+        "Unable to create event notification:",
+        notificationError
+      );
+    }
+
+    // Notify other active users only when the event is published.
+    if (status === "PUBLISHED") {
+      try {
+        await notifyActiveUsers({
+          excludeUserId: user.id,
+          title: "New Event Published",
+          message: `${title} has been published. Check the event details.`,
+          type: "EVENT",
+          link: `/events/${event.id}`,
+        });
+      } catch (notificationError) {
+        console.error(
+          "Unable to notify users about published event:",
+          notificationError
+        );
+      }
+    }
 
     return Response.json(
       { success: true, message: "Event created successfully.", event },

@@ -2,10 +2,7 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 import { db } from "@/src/prisma/db";
-
-const MAX_ATTEMPTS = 5;
-const WINDOW_MINUTES = 15;
-const BLOCK_MINUTES = 15;
+import { getSecuritySettings } from "@/lib/auth/security-settings";
 
 function hashIdentifier(email: string) {
   const secret = process.env.AUTH_SECRET;
@@ -52,6 +49,11 @@ export async function getLoginRateLimit(email: string) {
 
 export async function recordFailedLogin(email: string) {
   const identifier = hashIdentifier(email);
+  const settings = await getSecuritySettings();
+
+  const windowMinutes = settings.loginAttemptWindowMinutes;
+  const maxAttempts = settings.maxFailedLoginAttempts;
+  const blockMinutes = settings.loginBlockDurationMinutes;
 
   const plan = db.raw.sql`
     INSERT INTO "LoginAttempt"
@@ -76,24 +78,24 @@ export async function recordFailedLogin(email: string) {
     DO UPDATE SET
       "attempts" = CASE
         WHEN "LoginAttempt"."windowStartedAt"
-          <= NOW() - INTERVAL '15 minutes'
+          <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
         THEN 1
         ELSE "LoginAttempt"."attempts" + 1
       END,
 
       "windowStartedAt" = CASE
         WHEN "LoginAttempt"."windowStartedAt"
-          <= NOW() - INTERVAL '15 minutes'
+          <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
         THEN NOW()
         ELSE "LoginAttempt"."windowStartedAt"
       END,
 
       "blockedUntil" = CASE
         WHEN "LoginAttempt"."windowStartedAt"
-          <= NOW() - INTERVAL '15 minutes'
+          <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
         THEN NULL
-        WHEN "LoginAttempt"."attempts" + 1 >= 5
-        THEN NOW() + INTERVAL '15 minutes'
+        WHEN "LoginAttempt"."attempts" + 1 >= ${maxAttempts}
+        THEN NOW() + (${blockMinutes} * INTERVAL '1 minute')
         ELSE "LoginAttempt"."blockedUntil"
       END,
 

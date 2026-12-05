@@ -1,5 +1,7 @@
+
 import { db } from "@/src/prisma/db";
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { notifyAdministrators } from "@/lib/notifications";
 
 const headers = { "Cache-Control": "no-store, private" };
 
@@ -35,6 +37,7 @@ export async function GET() {
     );
   } catch (error) {
     console.error("List websites error:", error);
+
     return Response.json(
       { success: false, message: "Unable to load websites." },
       { status: 500, headers }
@@ -80,14 +83,20 @@ export async function POST(request: Request) {
 
     if (!name || name.length > 100) {
       return Response.json(
-        { success: false, message: "Website name is required and must be 100 characters or fewer." },
+        {
+          success: false,
+          message: "Website name is required and must be 100 characters or fewer.",
+        },
         { status: 400, headers }
       );
     }
 
     if (description.length > 1000) {
       return Response.json(
-        { success: false, message: "Description must be 1,000 characters or fewer." },
+        {
+          success: false,
+          message: "Description must be 1,000 characters or fewer.",
+        },
         { status: 400, headers }
       );
     }
@@ -96,7 +105,10 @@ export async function POST(request: Request) {
 
     if (!slug) {
       return Response.json(
-        { success: false, message: "Please choose a name containing letters or numbers." },
+        {
+          success: false,
+          message: "Please choose a name containing letters or numbers.",
+        },
         { status: 400, headers }
       );
     }
@@ -107,7 +119,10 @@ export async function POST(request: Request) {
 
     if (existing) {
       return Response.json(
-        { success: false, message: "That website name is already in use. Please choose another name." },
+        {
+          success: false,
+          message: "That website name is already in use. Please choose another name.",
+        },
         { status: 409, headers }
       );
     }
@@ -120,6 +135,21 @@ export async function POST(request: Request) {
       ownerId: user.id,
     });
 
+    // Notify active administrators about the newly created website project.
+    try {
+      await notifyAdministrators({
+        excludeUserId: user.id,
+        title: "New Website Project",
+        message: `${user.name} has created a new website project: "${website.name}".`,
+        type: "ADMIN",
+      });
+    } catch (notificationError) {
+      console.error(
+        "New website project notification error:",
+        notificationError
+      );
+    }
+
     return Response.json(
       {
         success: true,
@@ -130,6 +160,7 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("Create website error:", error);
+
     return Response.json(
       { success: false, message: "Unable to create website." },
       { status: 500, headers }

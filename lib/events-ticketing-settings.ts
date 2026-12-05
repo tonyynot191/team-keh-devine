@@ -10,7 +10,7 @@ export type EventsTicketingSettings = {
   maxTicketsPerOrder: number;
   bookingCancellationEnabled: boolean;
   cancellationDeadlineHours: number;
-  defaultCurrency: "NGN" | "USD" | "GBP";
+  defaultCurrency: "NGN";
 };
 
 export const DEFAULT_EVENTS_TICKETING_SETTINGS: EventsTicketingSettings = {
@@ -56,11 +56,6 @@ export async function getEventsTicketingSettings(): Promise<EventsTicketingSetti
 
   const defaults = DEFAULT_EVENTS_TICKETING_SETTINGS;
 
-  const currency =
-    stored.defaultCurrency === "USD" || stored.defaultCurrency === "GBP"
-      ? stored.defaultCurrency
-      : "NGN";
-
   const maxTickets =
     typeof stored.maxTicketsPerOrder === "number" &&
     Number.isSafeInteger(stored.maxTicketsPerOrder)
@@ -94,10 +89,7 @@ export async function getEventsTicketingSettings(): Promise<EventsTicketingSetti
         ? stored.attendeeRegistrationEnabled
         : defaults.attendeeRegistrationEnabled,
 
-    requireLoginToPurchase:
-      typeof stored.requireLoginToPurchase === "boolean"
-        ? stored.requireLoginToPurchase
-        : defaults.requireLoginToPurchase,
+        requireLoginToPurchase: true,
 
     allowMultipleTickets:
       typeof stored.allowMultipleTickets === "boolean"
@@ -112,6 +104,6 @@ export async function getEventsTicketingSettings(): Promise<EventsTicketingSetti
         : defaults.bookingCancellationEnabled,
 
     cancellationDeadlineHours: cancellationHours,
-    defaultCurrency: currency,
+        defaultCurrency: "NGN",
   };
 }

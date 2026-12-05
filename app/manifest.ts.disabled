@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "TK & Devine",
     description:
       "Everything Students Need. Academic resources, accommodation, businesses, events and student information.",
-    start_url: "/",
+    start_url: "/app",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
@@ -38,3 +38,4 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
   };
 }
+

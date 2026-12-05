@@ -82,19 +82,25 @@ async function EventDetails({
     return !beforeSales && !afterSales && ticket.quantity > 0;
   });
 
-  const registrationTicketTypes = availableTicketTypes.map((ticket) => ({
-    id: ticket.id,
-    name: ticket.name,
-    description: ticket.description,
-    priceKobo: ticket.priceKobo,
-    quantity: ticket.quantity,
-    salesStart: ticket.salesStart
-      ? new Date(ticket.salesStart).toISOString()
-      : null,
-    salesEnd: ticket.salesEnd
-      ? new Date(ticket.salesEnd).toISOString()
-      : null,
-  }));
+      const registrationEnabled = settings.attendeeRegistrationEnabled;
+
+  const registrationTicketTypes = availableTicketTypes
+    .filter(
+      (ticket) => settings.ticketSalesEnabled || ticket.priceKobo === 0
+    )
+    .map((ticket) => ({
+      id: ticket.id,
+      name: ticket.name,
+      description: ticket.description,
+      priceKobo: ticket.priceKobo,
+      quantity: ticket.quantity,
+      salesStart: ticket.salesStart
+        ? new Date(ticket.salesStart).toISOString()
+        : null,
+      salesEnd: ticket.salesEnd
+        ? new Date(ticket.salesEnd).toISOString()
+        : null,
+    }));
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -307,12 +313,24 @@ async function EventDetails({
                     })}
                   </div>
 
-                  <TicketRegistration
-  eventId={eventId}
-  ticketTypes={registrationTicketTypes}
-  maxTicketsPerOrder={settings.maxTicketsPerOrder}
-  allowMultipleTickets={settings.allowMultipleTickets}
-/>
+                                    {!registrationEnabled ? (
+                    <div className="mt-6 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+                      Attendee registration is temporarily unavailable.
+                    </div>
+                  ) : registrationTicketTypes.length === 0 ? (
+                    <div className="mt-6 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+                      {settings.ticketSalesEnabled
+                        ? "There are currently no tickets available for registration."
+                        : "Paid ticket sales are currently disabled. No free tickets are available."}
+                    </div>
+                  ) : (
+                    <TicketRegistration
+                      eventId={eventId}
+                      ticketTypes={registrationTicketTypes}
+                      maxTicketsPerOrder={settings.maxTicketsPerOrder}
+                      allowMultipleTickets={settings.allowMultipleTickets}
+                    />
+                  )}
                 </>
               )}
             </div>

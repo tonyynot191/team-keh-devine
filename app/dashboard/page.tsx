@@ -1,14 +1,15 @@
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/src/prisma/db";
 import { verifySession } from "@/lib/auth/session";
+import { connection } from "next/server";
 import TicketQr from "./TicketQr";
 import TicketOrderActions from "./TicketOrderActions";
 
 function formatPrice(priceKobo: number) {
   if (priceKobo === 0) return "Free";
 
-  return `₦${(priceKobo / 100).toLocaleString("en-NG", {
+  return `â‚¦${(priceKobo / 100).toLocaleString("en-NG", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -21,16 +22,18 @@ function formatDate(value: Date | string) {
   });
 }
 
-async function ProtectedDashboard() {
+async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string }) {
+  await connection();
+
   const session = await verifySession();
 
-  if (!session) redirect("/login");
+  if (!session) redirect(loginPath);
 
   const user = await db.orm.public.User
     .where({ id: session.userId })
     .first();
 
-  if (!user || !user.isActive) redirect("/login");
+  if (!user || !user.isActive) redirect(loginPath);
 
   const websites = await db.orm.public.Website
     .where({ ownerId: user.id })
@@ -129,7 +132,10 @@ async function ProtectedDashboard() {
             </a>
           )}
 
-          <form action="/api/auth/logout" method="POST">
+          <form
+  action={`/api/auth/logout?next=${encodeURIComponent(loginPath)}`}
+  method="POST"
+>
             <button
               type="submit"
               className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white hover:bg-red-700"
@@ -251,7 +257,36 @@ async function ProtectedDashboard() {
             )}
           </section>
         )}
+        
+                <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="mb-4">
+            <h2 className="text-xl font-bold text-slate-900">
+              Account Settings
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Manage your account preferences and notification settings.
+            </p>
+          </div>
 
+          <a
+            href="/dashboard/notifications"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50"
+          >
+            <div>
+              <h3 className="font-semibold text-slate-900">
+                Notification Preferences
+              </h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Control email, in-app, push and notification category preferences.
+              </p>
+            </div>
+
+            <span className="font-semibold text-blue-700">
+              Manage â†’
+            </span>
+          </a>
+        </section>
+        
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-4 text-xl font-bold text-slate-900">
             My Websites
@@ -284,10 +319,10 @@ async function ProtectedDashboard() {
   );
 }
 
-export default function DashboardPage() {
+export default function DashboardPage({ loginPath = "/login" }: { loginPath?: string }) {
   return (
     <Suspense fallback={<p className="p-6">Loading dashboard...</p>}>
-      <ProtectedDashboard />
+      <ProtectedDashboard loginPath={loginPath} />
     </Suspense>
   );
 }

@@ -1,4 +1,6 @@
+
 import { requireRole } from "@/lib/auth/permissions";
+import { createNotification } from "@/lib/notifications";
 import { db } from "@/src/prisma/db";
 
 const headers = { "Cache-Control": "no-store, private" };
@@ -54,7 +56,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       !Object.keys(data).every((key) => allowedKeys.includes(key))
     ) {
       return Response.json(
-        { success: false, message: "Only one supported account change is allowed per request." },
+        {
+          success: false,
+          message: "Only one supported account change is allowed per request.",
+        },
         { status: 400, headers }
       );
     }
@@ -72,7 +77,10 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     if (target.role === "ADMIN") {
       return Response.json(
-        { success: false, message: "Administrator accounts cannot be changed through User Management." },
+        {
+          success: false,
+          message: "Administrator accounts cannot be changed through User Management.",
+        },
         { status: 403, headers }
       );
     }
@@ -89,7 +97,10 @@ export async function PATCH(request: Request, context: RouteContext) {
 
       if (id === access.user.id && data.isActive === false) {
         return Response.json(
-          { success: false, message: "You cannot deactivate your own account." },
+          {
+            success: false,
+            message: "You cannot deactivate your own account.",
+          },
           { status: 403, headers }
         );
       }
@@ -103,7 +114,10 @@ export async function PATCH(request: Request, context: RouteContext) {
         data.role !== "WEBSITE_OWNER"
       ) {
         return Response.json(
-          { success: false, message: "Only STUDENT and WEBSITE_OWNER roles can be assigned here." },
+          {
+            success: false,
+            message: "Only STUDENT and WEBSITE_OWNER roles can be assigned here.",
+          },
           { status: 400, headers }
         );
       }
@@ -120,6 +134,50 @@ export async function PATCH(request: Request, context: RouteContext) {
         { success: false, message: "Account could not be updated." },
         { status: 500, headers }
       );
+    }
+
+    // Notify the affected user only when an actual account change occurred.
+    let notificationTitle = "";
+    let notificationMessage = "";
+
+    if (
+      updates.isActive !== undefined &&
+      updates.isActive !== target.isActive
+    ) {
+      notificationTitle = updates.isActive
+        ? "Your account has been activated"
+        : "Your account has been deactivated";
+
+      notificationMessage = updates.isActive
+        ? "Your account is now active. You can access your account again."
+        : "Your account has been deactivated by an administrator. Contact the platform administrators if you believe this was a mistake.";
+    } else if (
+      updates.role !== undefined &&
+      updates.role !== target.role
+    ) {
+      notificationTitle = "Your account role has changed";
+
+      notificationMessage =
+        updates.role === "WEBSITE_OWNER"
+          ? "Your account role has been changed to Website Owner."
+          : "Your account role has been changed to Student.";
+    }
+
+    if (notificationTitle) {
+      try {
+        await createNotification({
+          userId: id,
+          title: notificationTitle,
+          message: notificationMessage,
+          type: "ACCOUNT",
+          link: "/dashboard",
+        });
+      } catch (notificationError) {
+        console.error(
+          "Account update notification error:",
+          notificationError
+        );
+      }
     }
 
     return Response.json(
@@ -142,7 +200,10 @@ export async function PATCH(request: Request, context: RouteContext) {
     console.error("Admin user update error:", error);
 
     return Response.json(
-      { success: false, message: "Unable to update this account." },
+      {
+        success: false,
+        message: "Unable to update this account.",
+      },
       { status: 500, headers }
     );
   }
