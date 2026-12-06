@@ -1,5 +1,10 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { db } from "@/src/prisma/db";
+import { verifySession } from "@/lib/auth/session";
 
 const services = [
   {
@@ -94,7 +99,19 @@ const dashboardServices = [
   },
 ];
 
-export default function Home() {
+async function HomeContent() {
+  await connection();
+
+  const session = await verifySession();
+
+  if (!session) redirect("/login?next=/");
+
+  const user = await db.orm.public.User
+    .where({ id: session.userId })
+    .first();
+
+  if (!user || !user.isActive) redirect("/login?next=/");
+
   return (
     <main className="min-h-screen bg-white text-slate-900">
 
@@ -524,5 +541,14 @@ export default function Home() {
       </section>
 
     </main>
+  );
+}
+
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <HomeContent />
+    </Suspense>
   );
 }
