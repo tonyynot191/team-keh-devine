@@ -1,11 +1,11 @@
-
+﻿
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { db } from "@/src/prisma/db";
 import { getEventsTicketingSettings } from "@/lib/events-ticketing-settings";
 
-async function PublishedEvents() {
+async function PublishedEvents({ basePath }: { basePath: string }) {
     await connection();
 
   const settings = await getEventsTicketingSettings();
@@ -81,10 +81,10 @@ async function PublishedEvents() {
             </div>
 
             <Link
-              href={`/events/${event.id}`}
+              href={`${basePath}/${event.id}`}
               className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-blue-900 px-5 py-3 font-semibold text-white transition hover:bg-blue-800"
             >
-              View Event & Tickets →
+              View Event & Tickets â†’
             </Link>
           </div>
         </article>
@@ -93,7 +93,7 @@ async function PublishedEvents() {
   );
 }
 
-export default function EventsPage() {
+export default function EventsPage({ basePath = "/events" }: { basePath?: string }) {
   return (
     <main className="min-h-screen bg-gray-50">
       <section className="bg-gradient-to-r from-blue-950 to-blue-800 px-6 py-20 text-white">
@@ -132,7 +132,7 @@ export default function EventsPage() {
               </div>
             }
           >
-            <PublishedEvents />
+            <PublishedEvents basePath={basePath} />
           </Suspense>
         </div>
       </section>
@@ -152,3 +152,6 @@ export default function EventsPage() {
     </main>
   );
 }
+
+
+

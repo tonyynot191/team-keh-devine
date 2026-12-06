@@ -4,7 +4,10 @@ import AppRouteLinkAdapter from "../AppRouteLinkAdapter";
 export default function MobileProfilePage() {
   return (
     <AppRouteLinkAdapter>
-      <DashboardPage loginPath="/app/login" />
+      <DashboardPage
+        loginPath="/app/login"
+        showLoadingFallback={false}
+      />
     </AppRouteLinkAdapter>
   );
 }

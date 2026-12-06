@@ -10,6 +10,8 @@
     "contract:emit": "prisma contract emit"
   },
   "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
     "@prisma/client": "^7.10.1",
     "@prisma/orm-postgres": "^8.0.0-rc.25",
     "bcryptjs": "^3.0.3",

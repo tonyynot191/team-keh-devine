@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,16 +19,47 @@ const items = [
   { label: "Profile", icon: UserRound, href: "/app/profile" },
 ];
 
-export default function AppBottomNavigation() {
+function AppBottomNavigationContent() {
   const pathname = usePathname();
 
   const [mounted, setMounted] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [guestHome, setGuestHome] = useState(false);
+
+  const isAuthenticationPage =
+    pathname === "/app/login" || pathname === "/app/register";
+
+  const isAdminPage =
+    pathname === "/app/admin" || pathname.startsWith("/app/admin/");
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (pathname !== "/app") {
+      setGuestHome(false);
+      return;
+    }
+
+    const checkGuestHome = () => {
+      setGuestHome(
+        Boolean(document.querySelector('[data-guest-home="true"]')),
+      );
+    };
+
+    checkGuestHome();
+
+    const observer = new MutationObserver(checkGuestHome);
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -36,8 +67,6 @@ export default function AppBottomNavigation() {
     let active = true;
 
     async function checkAuthentication() {
-      setChecked(false);
-
       try {
         const response = await fetch("/api/auth/me", {
           cache: "no-store",
@@ -67,58 +96,55 @@ export default function AppBottomNavigation() {
     return () => {
       active = false;
     };
-  }, [pathname, mounted]);
-
-  const isAuthenticationPage =
-    pathname === "/app/login" ||
-    pathname === "/app/register";
-
-  const isAdminPage =
-    pathname === "/app/admin" ||
-    pathname.startsWith("/app/admin/");
+  }, [mounted, isAuthenticationPage]);
 
   if (
     !mounted ||
     !checked ||
     !authenticated ||
     isAuthenticationPage ||
-    isAdminPage
+    isAdminPage ||
+    (pathname === "/app" && guestHome)
   ) {
     return null;
   }
 
   return (
-    <nav
-      aria-label="App navigation"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur"
-    >
-      <div className="mx-auto grid h-[68px] max-w-xl grid-cols-5">
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-lg">
+      <div className="mx-auto grid max-w-xl grid-cols-5">
         {items.map((item) => {
           const Icon = item.icon;
 
           const active =
-            item.href === "/app"
-              ? pathname === "/app"
-              : pathname === item.href ||
-                pathname.startsWith(`${item.href}/`);
+            pathname === item.href ||
+            (item.href !== "/app" &&
+              pathname.startsWith(`${item.href}/`));
 
           return (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors ${
+              prefetch={true}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition ${
                 active
-                  ? "text-blue-950"
-                  : "text-slate-500 hover:text-blue-800"
+                  ? "text-blue-900"
+                  : "text-gray-500 hover:text-blue-800"
               }`}
             >
-              <Icon size={21} strokeWidth={active ? 2.5 : 2} />
+              <Icon size={21} strokeWidth={active ? 2.5 : 1.8} />
               <span>{item.label}</span>
             </Link>
           );
         })}
       </div>
     </nav>
+  );
+}
+
+export default function AppBottomNavigation() {
+  return (
+    <Suspense fallback={null}>
+      <AppBottomNavigationContent />
+    </Suspense>
   );
 }

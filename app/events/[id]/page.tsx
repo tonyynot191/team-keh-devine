@@ -25,8 +25,10 @@ function formatPrice(priceKobo: number) {
 
 async function EventDetails({
   params,
+  basePath,
 }: {
   params: Promise<{ id: string }>;
+  basePath: string;
 }) {
   await connection();
 
@@ -107,7 +109,7 @@ async function EventDetails({
       <section className="bg-gradient-to-r from-blue-950 to-blue-800 px-6 py-16 text-white">
         <div className="mx-auto max-w-6xl">
           <Link
-            href="/events"
+            href={basePath}
             className="text-sm font-medium text-blue-200 hover:text-white"
           >
             Back to Events
@@ -329,6 +331,7 @@ async function EventDetails({
                       ticketTypes={registrationTicketTypes}
                       maxTicketsPerOrder={settings.maxTicketsPerOrder}
                       allowMultipleTickets={settings.allowMultipleTickets}
+                      loginHref={basePath === "/app/events" ? "/app/login?next=%2Fapp%2Fevents" : "/login"}
                     />
                   )}
                 </>
@@ -343,8 +346,10 @@ async function EventDetails({
 
 export default function EventDetailsPage({
   params,
+  basePath = "/events",
 }: {
   params: Promise<{ id: string }>;
+  basePath?: string;
 }) {
   return (
     <Suspense
@@ -356,7 +361,11 @@ export default function EventDetailsPage({
         </main>
       }
     >
-      <EventDetails params={params} />
+      <EventDetails params={params} basePath={basePath} />
     </Suspense>
   );
 }
+
+
+
+

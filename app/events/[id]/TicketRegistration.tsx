@@ -50,6 +50,7 @@ type Props = {
   ticketTypes: TicketOption[];
   maxTicketsPerOrder: number;
   allowMultipleTickets: boolean;
+  loginHref?: string;
 };
 
 function formatPrice(priceKobo: number) {
@@ -66,6 +67,7 @@ export default function TicketRegistration({
   ticketTypes,
   maxTicketsPerOrder,
   allowMultipleTickets,
+  loginHref = "/login",
 }: Props) {
   const [selectedTicketId, setSelectedTicketId] = useState(
     String(ticketTypes[0]?.id ?? "")
@@ -354,7 +356,7 @@ export default function TicketRegistration({
 
           {error.includes("log in") && (
             <Link
-              href="/login"
+              href={loginHref}
               className="ml-1 font-bold underline"
             >
               Log in
@@ -380,3 +382,6 @@ export default function TicketRegistration({
     </div>
   );
 }
+
+
+

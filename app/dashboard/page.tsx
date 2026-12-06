@@ -1,4 +1,5 @@
-﻿import { Suspense } from "react";
+﻿
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/src/prisma/db";
 import { verifySession } from "@/lib/auth/session";
@@ -9,7 +10,7 @@ import TicketOrderActions from "./TicketOrderActions";
 function formatPrice(priceKobo: number) {
   if (priceKobo === 0) return "Free";
 
-  return `â‚¦${(priceKobo / 100).toLocaleString("en-NG", {
+  return `₦${(priceKobo / 100).toLocaleString("en-NG", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -22,7 +23,11 @@ function formatDate(value: Date | string) {
   });
 }
 
-async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string }) {
+async function ProtectedDashboard({
+  loginPath = "/login",
+}: {
+  loginPath?: string;
+}) {
   await connection();
 
   const session = await verifySession();
@@ -110,14 +115,16 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
+    <main className="min-h-screen bg-slate-50 p-6 pb-24">
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">
               Welcome, {user.name || "User"}
             </h1>
+
             <p className="mt-2 text-slate-600">{user.email}</p>
+
             <p className="mt-1 text-sm text-slate-500">
               Account role: {user.role}
             </p>
@@ -133,9 +140,9 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
           )}
 
           <form
-  action={`/api/auth/logout?next=${encodeURIComponent(loginPath)}`}
-  method="POST"
->
+            action={`/api/auth/logout?next=${encodeURIComponent(loginPath)}`}
+            method="POST"
+          >
             <button
               type="submit"
               className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white hover:bg-red-700"
@@ -151,6 +158,7 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
               <h2 className="text-xl font-bold text-slate-900">
                 My Event Tickets
               </h2>
+
               <p className="mt-1 text-sm text-slate-500">
                 View your event registrations, ticket numbers and entry QR codes.
               </p>
@@ -159,6 +167,7 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
             {studentOrders.length === 0 ? (
               <div className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">
                 You have not registered for any events yet.
+
                 <a
                   href="/events"
                   className="ml-1 font-semibold text-blue-700 hover:underline"
@@ -178,9 +187,11 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
                         <h3 className="text-lg font-bold text-slate-900">
                           {order.eventTitle}
                         </h3>
+
                         <p className="mt-1 text-xs text-slate-500">
                           Order: {order.orderNumber}
                         </p>
+
                         <p className="mt-1 text-xs text-slate-500">
                           Registered: {formatDate(order.createdAt)}
                         </p>
@@ -190,6 +201,7 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
                         <p className="font-bold text-slate-900">
                           {formatPrice(order.totalAmountKobo)}
                         </p>
+
                         <span
                           className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                             order.status === "CONFIRMED"
@@ -257,12 +269,13 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
             )}
           </section>
         )}
-        
-                <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-4">
             <h2 className="text-xl font-bold text-slate-900">
               Account Settings
             </h2>
+
             <p className="mt-1 text-sm text-slate-500">
               Manage your account preferences and notification settings.
             </p>
@@ -276,17 +289,18 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
               <h3 className="font-semibold text-slate-900">
                 Notification Preferences
               </h3>
+
               <p className="mt-1 text-sm text-slate-500">
                 Control email, in-app, push and notification category preferences.
               </p>
             </div>
 
             <span className="font-semibold text-blue-700">
-              Manage â†’
+              Manage →
             </span>
           </a>
         </section>
-        
+
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-4 text-xl font-bold text-slate-900">
             My Websites
@@ -306,6 +320,7 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
                   <h3 className="font-semibold text-slate-900">
                     {website.name}
                   </h3>
+
                   <p className="mt-1 text-sm text-slate-500">
                     Status: {website.status}
                   </p>
@@ -318,10 +333,31 @@ async function ProtectedDashboard({ loginPath = "/login" }: { loginPath?: string
     </main>
   );
 }
-
-export default function DashboardPage({ loginPath = "/login" }: { loginPath?: string }) {
+export default function DashboardPage({
+  loginPath = "/login",
+  showLoadingFallback = true,
+}: {
+  loginPath?: string;
+  showLoadingFallback?: boolean;
+}) {
   return (
-    <Suspense fallback={<p className="p-6">Loading dashboard...</p>}>
+    <Suspense
+      fallback={
+        showLoadingFallback ? (
+          <p className="p-6">Loading dashboard...</p>
+        ) : (
+          <main className="min-h-screen bg-slate-50 p-6 pb-24">
+            <div className="mx-auto max-w-5xl animate-pulse space-y-6">
+              <div className="h-9 w-64 rounded-lg bg-slate-200" />
+              <div className="h-4 w-48 rounded bg-slate-200" />
+              <div className="h-48 rounded-2xl bg-white shadow-sm" />
+              <div className="h-40 rounded-2xl bg-white shadow-sm" />
+              <div className="h-48 rounded-2xl bg-white shadow-sm" />
+            </div>
+          </main>
+        )
+      }
+    >
       <ProtectedDashboard loginPath={loginPath} />
     </Suspense>
   );

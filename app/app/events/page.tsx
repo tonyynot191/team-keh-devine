@@ -1,5 +1,5 @@
-import EventsPage from "../../events/page";
+﻿import EventsPage from "../../events/page";
 
 export default function MobileEventsPage() {
-  return <EventsPage />;
+  return <EventsPage basePath="/app/events" />;
 }
