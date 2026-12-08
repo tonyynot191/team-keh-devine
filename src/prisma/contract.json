@@ -56,6 +56,10 @@
       "model": "NotificationDevice",
       "namespace": "public"
     },
+    "PasswordResetToken": {
+      "model": "PasswordResetToken",
+      "namespace": "public"
+    },
     "PlatformSetting": {
       "model": "PlatformSetting",
       "namespace": "public"
@@ -91,6 +95,10 @@
     "WebsiteSection": {
       "model": "WebsiteSection",
       "namespace": "public"
+    },
+    "playing_with_neon": {
+      "model": "PlayingWithNeon",
+      "namespace": "public"
     }
   },
   "domain": {
@@ -105,7 +113,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -150,7 +158,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               }
@@ -186,6 +194,13 @@
           },
           "Accommodation": {
             "fields": {
+              "_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "address": {
                 "nullable": true,
                 "type": {
@@ -325,13 +340,6 @@
                   "kind": "scalar"
                 }
               },
-              "type": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -363,6 +371,9 @@
             },
             "storage": {
               "fields": {
+                "_type": {
+                  "column": "type"
+                },
                 "address": {
                   "column": "address"
                 },
@@ -419,9 +430,6 @@
                 },
                 "title": {
                   "column": "title"
-                },
-                "type": {
-                  "column": "type"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -574,7 +582,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -591,7 +599,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -622,12 +630,28 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "mediaAssets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "announcementId"
+                  ]
+                },
+                "to": {
+                  "model": "MediaAsset",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "category": {
@@ -677,7 +701,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -736,7 +760,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               }
@@ -811,7 +835,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -856,7 +880,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               }
@@ -924,7 +948,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -941,7 +965,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -958,7 +982,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -968,7 +992,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -992,7 +1016,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -1005,6 +1029,36 @@
               }
             },
             "relations": {
+              "eventTickets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "eventId"
+                  ]
+                },
+                "to": {
+                  "model": "EventTicket",
+                  "namespace": "public"
+                }
+              },
+              "mediaAssets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "eventId"
+                  ]
+                },
+                "to": {
+                  "model": "MediaAsset",
+                  "namespace": "public"
+                }
+              },
               "ticketOrders": {
                 "cardinality": "1:N",
                 "on": {
@@ -1032,21 +1086,6 @@
                 },
                 "to": {
                   "model": "TicketType",
-                  "namespace": "public"
-                }
-              },
-              "tickets": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "eventId"
-                  ]
-                },
-                "to": {
-                  "model": "EventTicket",
                   "namespace": "public"
                 }
               }
@@ -1099,7 +1138,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -1109,7 +1148,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -1168,7 +1207,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               }
@@ -1355,6 +1394,13 @@
           },
           "MediaAsset": {
             "fields": {
+              "_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "altText": {
                 "nullable": true,
                 "type": {
@@ -1382,7 +1428,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -1428,20 +1474,13 @@
                   "kind": "scalar"
                 }
               },
-              "type": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -1489,6 +1528,9 @@
             },
             "storage": {
               "fields": {
+                "_type": {
+                  "column": "type"
+                },
                 "altText": {
                   "column": "altText"
                 },
@@ -1519,9 +1561,6 @@
                 "sortOrder": {
                   "column": "sortOrder"
                 },
-                "type": {
-                  "column": "type"
-                },
                 "updatedAt": {
                   "column": "updatedAt"
                 },
@@ -1535,13 +1574,20 @@
           },
           "Notification": {
             "fields": {
+              "_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -1586,18 +1632,11 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
               "title": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "type": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1610,7 +1649,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -1623,7 +1662,7 @@
               }
             },
             "relations": {
-              "deliveries": {
+              "notificationDeliveries": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -1657,6 +1696,9 @@
             },
             "storage": {
               "fields": {
+                "_type": {
+                  "column": "type"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1680,9 +1722,6 @@
                 },
                 "title": {
                   "column": "title"
-                },
-                "type": {
-                  "column": "type"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1990,7 +2029,7 @@
               }
             },
             "relations": {
-              "deliveries": {
+              "notificationDeliveries": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -2059,6 +2098,103 @@
               "table": "NotificationDevice"
             }
           },
+          "PasswordResetToken": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "usedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "tokenHash": {
+                  "column": "tokenHash"
+                },
+                "usedAt": {
+                  "column": "usedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PasswordResetToken"
+            }
+          },
           "PlatformSetting": {
             "fields": {
               "category": {
@@ -2074,7 +2210,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2091,7 +2227,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2126,6 +2262,47 @@
               "table": "PlatformSetting"
             }
           },
+          "PlayingWithNeon": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "value": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "value": {
+                  "column": "value"
+                }
+              },
+              "namespaceId": "public",
+              "table": "playing_with_neon"
+            }
+          },
           "TicketOrder": {
             "fields": {
               "createdAt": {
@@ -2134,7 +2311,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2158,7 +2335,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2231,7 +2408,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2260,7 +2437,7 @@
                   "namespace": "public"
                 }
               },
-              "tickets": {
+              "eventTickets": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -2352,7 +2529,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2418,7 +2595,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2428,7 +2605,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -2438,7 +2615,7 @@
                   "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               }
@@ -2460,7 +2637,7 @@
                   "namespace": "public"
                 }
               },
-              "tickets": {
+              "eventTickets": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -2566,6 +2743,20 @@
                   "kind": "scalar"
                 }
               },
+              "profileImagePublicId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "profileImageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -2637,22 +2828,6 @@
                   "namespace": "public"
                 }
               },
-              "notificationPreference": {
-                "cardinality": "1:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
-                },
-                "to": {
-                  "model": "UserNotificationPreference",
-                  "namespace": "public"
-                }
-              },
               "notifications": {
                 "cardinality": "1:N",
                 "on": {
@@ -2668,7 +2843,7 @@
                   "namespace": "public"
                 }
               },
-              "sessions": {
+              "passwordResetTokens": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -2679,7 +2854,7 @@
                   ]
                 },
                 "to": {
-                  "model": "UserSession",
+                  "model": "PasswordResetToken",
                   "namespace": "public"
                 }
               },
@@ -2695,6 +2870,37 @@
                 },
                 "to": {
                   "model": "TicketOrder",
+                  "namespace": "public"
+                }
+              },
+              "userNotificationPreference": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "UserNotificationPreference",
+                  "namespace": "public"
+                }
+              },
+              "userSessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "UserSession",
                   "namespace": "public"
                 }
               },
@@ -2733,6 +2939,12 @@
                 },
                 "passwordHash": {
                   "column": "passwordHash"
+                },
+                "profileImagePublicId": {
+                  "column": "profileImagePublicId"
+                },
+                "profileImageUrl": {
+                  "column": "profileImageUrl"
                 },
                 "role": {
                   "column": "role"
@@ -3144,7 +3356,7 @@
                   "namespace": "public"
                 }
               },
-              "pages": {
+              "websitePages": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -3260,21 +3472,6 @@
               }
             },
             "relations": {
-              "sections": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "pageId"
-                  ]
-                },
-                "to": {
-                  "model": "WebsiteSection",
-                  "namespace": "public"
-                }
-              },
               "website": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -3288,6 +3485,21 @@
                 },
                 "to": {
                   "model": "Website",
+                  "namespace": "public"
+                }
+              },
+              "websiteSections": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pageId"
+                  ]
+                },
+                "to": {
+                  "model": "WebsiteSection",
                   "namespace": "public"
                 }
               }
@@ -3325,6 +3537,13 @@
           },
           "WebsiteSection": {
             "fields": {
+              "_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "content": {
                 "nullable": true,
                 "type": {
@@ -3384,13 +3603,6 @@
                   "kind": "scalar"
                 }
               },
-              "type": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -3422,6 +3634,9 @@
             },
             "storage": {
               "fields": {
+                "_type": {
+                  "column": "type"
+                },
                 "content": {
                   "column": "content"
                 },
@@ -3445,9 +3660,6 @@
                 },
                 "title": {
                   "column": "title"
-                },
-                "type": {
-                  "column": "type"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -3477,7 +3689,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "id": {
@@ -3520,9 +3732,13 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -3531,13 +3747,15 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "AcademicLevel_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "level"
-                  ]
+                  ],
+                  "name": "AcademicLevel_level_key"
                 }
               ]
             },
@@ -3672,6 +3890,10 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -3681,8 +3903,9 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Accommodation_createdById_idx_8bf640ed"
+                    "name": "Accommodation_createdById_idx"
                   },
+                  "name": "Accommodation_createdById_fkey",
                   "source": {
                     "columns": [
                       "createdById"
@@ -3704,21 +3927,22 @@
                   "columns": [
                     "createdById"
                   ],
-                  "name": "Accommodation_createdById_idx_8bf640ed",
-                  "prefix": "Accommodation_createdById_idx",
+                  "name": "Accommodation_createdById_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Accommodation_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "slug"
-                  ]
+                  ],
+                  "name": "Accommodation_slug_key"
                 }
               ]
             },
@@ -3788,8 +4012,9 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "ActivityLog_userId_idx_a489d58a"
+                    "name": "ActivityLog_userId_idx"
                   },
+                  "name": "ActivityLog_userId_fkey",
                   "source": {
                     "columns": [
                       "userId"
@@ -3811,15 +4036,15 @@
                   "columns": [
                     "userId"
                   ],
-                  "name": "ActivityLog_userId_idx_a489d58a",
-                  "prefix": "ActivityLog_userId_idx",
+                  "name": "ActivityLog_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "ActivityLog_pkey"
               },
               "uniques": []
             },
@@ -3844,7 +4069,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "id": {
@@ -3861,7 +4086,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "status": {
@@ -3888,16 +4113,26 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "status",
+                    "publishedAt"
+                  ],
+                  "name": "Announcement_status_publishedAt_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Announcement_pkey"
               },
               "uniques": []
             },
@@ -3917,7 +4152,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "creditUnits": {
@@ -3974,17 +4209,24 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Course_departmentId_idx_8e261ed8"
+                    "name": "Course_departmentId_idx"
                   },
+                  "name": "Course_departmentId_fkey",
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
                   "source": {
                     "columns": [
                       "departmentId"
@@ -4006,21 +4248,22 @@
                   "columns": [
                     "departmentId"
                   ],
-                  "name": "Course_departmentId_idx_8e261ed8",
-                  "prefix": "Course_departmentId_idx",
+                  "name": "Course_departmentId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Course_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "code"
-                  ]
+                  ],
+                  "name": "Course_code_key"
                 }
               ]
             },
@@ -4040,7 +4283,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "description": {
@@ -4083,9 +4326,13 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
@@ -4094,13 +4341,15 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Department_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "code"
-                  ]
+                  ],
+                  "name": "Department_code_key"
                 }
               ]
             },
@@ -4120,7 +4369,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "description": {
@@ -4133,7 +4382,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "id": {
@@ -4150,7 +4399,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "startDate": {
@@ -4158,7 +4407,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "status": {
@@ -4180,7 +4429,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "venue": {
@@ -4190,11 +4439,21 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "status",
+                    "startDate"
+                  ],
+                  "name": "Event_status_startDate_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Event_pkey"
               },
               "uniques": []
             },
@@ -4205,7 +4464,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "createdAt": {
@@ -4217,7 +4476,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "eventId": {
@@ -4266,17 +4525,22 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "EventTicket_eventId_idx_6a266d47"
+                    "name": "EventTicket_eventId_status_idx"
                   },
+                  "name": "EventTicket_eventId_fkey",
                   "source": {
                     "columns": [
                       "eventId"
@@ -4294,27 +4558,9 @@
                 },
                 {
                   "index": {
-                    "name": "EventTicket_ticketTypeId_idx_7cc281cf"
+                    "name": "EventTicket_orderId_idx"
                   },
-                  "source": {
-                    "columns": [
-                      "ticketTypeId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "EventTicket"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "TicketType"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "EventTicket_orderId_idx_d284871b"
-                  },
+                  "name": "EventTicket_orderId_fkey",
                   "source": {
                     "columns": [
                       "orderId"
@@ -4329,49 +4575,60 @@
                     "namespaceId": "public",
                     "tableName": "TicketOrder"
                   }
+                },
+                {
+                  "name": "EventTicket_ticketTypeId_fkey",
+                  "source": {
+                    "columns": [
+                      "ticketTypeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EventTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TicketType"
+                  }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "eventId"
+                    "eventId",
+                    "status"
                   ],
-                  "name": "EventTicket_eventId_idx_6a266d47",
-                  "prefix": "EventTicket_eventId_idx",
+                  "name": "EventTicket_eventId_status_idx",
                   "unique": false
                 },
                 {
                   "columns": [
                     "orderId"
                   ],
-                  "name": "EventTicket_orderId_idx_d284871b",
-                  "prefix": "EventTicket_orderId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "ticketTypeId"
-                  ],
-                  "name": "EventTicket_ticketTypeId_idx_7cc281cf",
-                  "prefix": "EventTicket_ticketTypeId_idx",
+                  "name": "EventTicket_orderId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "EventTicket_pkey"
               },
               "uniques": [
                 {
                   "columns": [
-                    "ticketNumber"
-                  ]
+                    "qrToken"
+                  ],
+                  "name": "EventTicket_qrToken_key"
                 },
                 {
                   "columns": [
-                    "qrToken"
-                  ]
+                    "ticketNumber"
+                  ],
+                  "name": "EventTicket_ticketNumber_key"
                 }
               ]
             },
@@ -4446,17 +4703,25 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "LoginAttempt_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "identifier"
-                  ]
+                  ],
+                  "name": "LoginAttempt_identifier_key"
                 }
               ]
             },
             "MediaAsset": {
+              "checks": [
+                {
+                  "expression": "(((\"announcementId\" IS NOT NULL) AND (\"eventId\" IS NULL)) OR ((\"announcementId\" IS NULL) AND (\"eventId\" IS NOT NULL)))",
+                  "name": "MediaAsset_one_parent_check"
+                }
+              ],
               "columns": {
                 "altText": {
                   "codecId": "pg/text@1",
@@ -4482,7 +4747,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "eventId": {
@@ -4539,9 +4804,13 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "url": {
@@ -4553,8 +4822,9 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "MediaAsset_announcementId_idx_4871551d"
+                    "name": "MediaAsset_announcementId_sortOrder_idx"
                   },
+                  "name": "MediaAsset_announcementId_fkey",
                   "source": {
                     "columns": [
                       "announcementId"
@@ -4572,8 +4842,9 @@
                 },
                 {
                   "index": {
-                    "name": "MediaAsset_eventId_idx_6a266d47"
+                    "name": "MediaAsset_eventId_sortOrder_idx"
                   },
+                  "name": "MediaAsset_eventId_fkey",
                   "source": {
                     "columns": [
                       "eventId"
@@ -4593,25 +4864,26 @@
               "indexes": [
                 {
                   "columns": [
-                    "announcementId"
+                    "announcementId",
+                    "sortOrder"
                   ],
-                  "name": "MediaAsset_announcementId_idx_4871551d",
-                  "prefix": "MediaAsset_announcementId_idx",
+                  "name": "MediaAsset_announcementId_sortOrder_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "eventId"
+                    "eventId",
+                    "sortOrder"
                   ],
-                  "name": "MediaAsset_eventId_idx_6a266d47",
-                  "prefix": "MediaAsset_eventId_idx",
+                  "name": "MediaAsset_eventId_sortOrder_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "MediaAsset_pkey"
               },
               "uniques": []
             },
@@ -4626,7 +4898,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "id": {
@@ -4671,7 +4943,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "title": {
@@ -4691,9 +4963,13 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "userId": {
@@ -4705,8 +4981,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Notification_userId_idx_a489d58a"
+                    "name": "Notification_userId_createdAt_id_idx"
                   },
+                  "name": "Notification_userId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
                   "source": {
                     "columns": [
                       "userId"
@@ -4726,17 +5005,35 @@
               "indexes": [
                 {
                   "columns": [
-                    "userId"
+                    "userId",
+                    "createdAt",
+                    "id"
                   ],
-                  "name": "Notification_userId_idx_a489d58a",
-                  "prefix": "Notification_userId_idx",
+                  "name": "Notification_userId_createdAt_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "createdAt"
+                  ],
+                  "name": "Notification_userId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "isRead"
+                  ],
+                  "name": "Notification_userId_isRead_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Notification_pkey"
               },
               "uniques": []
             },
@@ -4855,27 +5152,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "NotificationDelivery_notificationId_idx_adfe2654"
+                    "name": "NotificationDelivery_deviceId_idx"
                   },
-                  "source": {
-                    "columns": [
-                      "notificationId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "NotificationDelivery"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Notification"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "NotificationDelivery_deviceId_idx_a7d461e8"
-                  },
+                  "name": "NotificationDelivery_deviceId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
                   "source": {
                     "columns": [
                       "deviceId"
@@ -4890,6 +5171,28 @@
                     "namespaceId": "public",
                     "tableName": "NotificationDevice"
                   }
+                },
+                {
+                  "index": {
+                    "name": "NotificationDelivery_notificationId_channel_idx"
+                  },
+                  "name": "NotificationDelivery_notificationId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "notificationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "NotificationDelivery"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notification"
+                  }
                 }
               ],
               "indexes": [
@@ -4897,23 +5200,31 @@
                   "columns": [
                     "deviceId"
                   ],
-                  "name": "NotificationDelivery_deviceId_idx_a7d461e8",
-                  "prefix": "NotificationDelivery_deviceId_idx",
+                  "name": "NotificationDelivery_deviceId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "notificationId"
+                    "notificationId",
+                    "channel"
                   ],
-                  "name": "NotificationDelivery_notificationId_idx_adfe2654",
-                  "prefix": "NotificationDelivery_notificationId_idx",
+                  "name": "NotificationDelivery_notificationId_channel_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "createdAt"
+                  ],
+                  "name": "NotificationDelivery_status_createdAt_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "NotificationDelivery_pkey"
               },
               "uniques": []
             },
@@ -4984,6 +5295,10 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -4998,8 +5313,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "NotificationDevice_userId_idx_a489d58a"
+                    "name": "NotificationDevice_userId_isActive_idx"
                   },
+                  "name": "NotificationDevice_userId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
                   "source": {
                     "columns": [
                       "userId"
@@ -5019,28 +5337,143 @@
               "indexes": [
                 {
                   "columns": [
-                    "userId"
+                    "platform"
                   ],
-                  "name": "NotificationDevice_userId_idx_a489d58a",
-                  "prefix": "NotificationDevice_userId_idx",
+                  "name": "NotificationDevice_platform_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "isActive"
+                  ],
+                  "name": "NotificationDevice_userId_isActive_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "NotificationDevice_pkey"
               },
               "uniques": [
                 {
                   "columns": [
-                    "token"
-                  ]
+                    "fid"
+                  ],
+                  "name": "NotificationDevice_fid_key"
                 },
                 {
                   "columns": [
-                    "fid"
-                  ]
+                    "token"
+                  ],
+                  "name": "NotificationDevice_token_key"
+                }
+              ]
+            },
+            "PasswordResetToken": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "tokenHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "usedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PasswordResetToken_userId_idx"
+                  },
+                  "name": "PasswordResetToken_userId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PasswordResetToken"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "PasswordResetToken_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "PasswordResetToken_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "PasswordResetToken_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tokenHash"
+                  ],
+                  "name": "PasswordResetToken_tokenHash_key"
                 }
               ]
             },
@@ -5060,7 +5493,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "id": {
@@ -5075,14 +5508,22 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "value": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "{}"
+                  },
                   "nullable": false
                 }
               },
@@ -5091,17 +5532,25 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "PlatformSetting_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "category"
-                  ]
+                  ],
+                  "name": "PlatformSetting_category_key"
                 }
               ]
             },
             "TicketOrder": {
+              "checks": [
+                {
+                  "expression": "(\"totalAmountKobo\" >= 0)",
+                  "name": "TicketOrder_totalAmountKobo_check"
+                }
+              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -5112,7 +5561,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "currency": {
@@ -5134,7 +5583,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "id": {
@@ -5205,9 +5654,13 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "userId": {
@@ -5219,8 +5672,9 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "TicketOrder_eventId_idx_6a266d47"
+                    "name": "TicketOrder_eventId_status_idx"
                   },
+                  "name": "TicketOrder_eventId_fkey",
                   "source": {
                     "columns": [
                       "eventId"
@@ -5238,8 +5692,9 @@
                 },
                 {
                   "index": {
-                    "name": "TicketOrder_userId_idx_a489d58a"
+                    "name": "TicketOrder_userId_createdAt_idx"
                   },
+                  "name": "TicketOrder_userId_fkey",
                   "source": {
                     "columns": [
                       "userId"
@@ -5259,40 +5714,57 @@
               "indexes": [
                 {
                   "columns": [
-                    "eventId"
+                    "eventId",
+                    "status"
                   ],
-                  "name": "TicketOrder_eventId_idx_6a266d47",
-                  "prefix": "TicketOrder_eventId_idx",
+                  "name": "TicketOrder_eventId_status_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "userId"
+                    "userId",
+                    "createdAt"
                   ],
-                  "name": "TicketOrder_userId_idx_a489d58a",
-                  "prefix": "TicketOrder_userId_idx",
+                  "name": "TicketOrder_userId_createdAt_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "TicketOrder_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "orderNumber"
-                  ]
+                  ],
+                  "name": "TicketOrder_orderNumber_key"
                 },
                 {
                   "columns": [
                     "paymentReference"
-                  ]
+                  ],
+                  "name": "TicketOrder_paymentReference_key"
                 }
               ]
             },
             "TicketType": {
+              "checks": [
+                {
+                  "expression": "(\"priceKobo\" >= 0)",
+                  "name": "TicketType_priceKobo_check"
+                },
+                {
+                  "expression": "(quantity >= 0)",
+                  "name": "TicketType_quantity_check"
+                },
+                {
+                  "expression": "((\"salesStart\" IS NULL) OR (\"salesEnd\" IS NULL) OR (\"salesEnd\" >= \"salesStart\"))",
+                  "name": "TicketType_sales_dates_check"
+                }
+              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -5303,7 +5775,7 @@
                   },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "currency": {
@@ -5367,7 +5839,7 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "salesStart": {
@@ -5375,23 +5847,28 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "precision": 6
                   }
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "TicketType_eventId_idx_6a266d47"
+                    "name": "TicketType_eventId_isActive_idx"
                   },
+                  "name": "TicketType_eventId_fkey",
                   "source": {
                     "columns": [
                       "eventId"
@@ -5411,17 +5888,18 @@
               "indexes": [
                 {
                   "columns": [
-                    "eventId"
+                    "eventId",
+                    "isActive"
                   ],
-                  "name": "TicketType_eventId_idx_6a266d47",
-                  "prefix": "TicketType_eventId_idx",
+                  "name": "TicketType_eventId_isActive_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "TicketType_pkey"
               },
               "uniques": []
             },
@@ -5472,6 +5950,16 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "profileImagePublicId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "profileImageUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "role": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5500,18 +5988,21 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "User_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "email"
-                  ]
+                  ],
+                  "name": "User_email_key"
                 },
                 {
                   "columns": [
                     "username"
-                  ]
+                  ],
+                  "name": "User_username_key"
                 }
               ]
             },
@@ -5597,7 +6088,7 @@
                   "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
-                    "value": false
+                    "value": true
                   },
                   "nullable": false
                 },
@@ -5640,6 +6131,9 @@
                       "userId"
                     ]
                   },
+                  "name": "UserNotificationPreference_userId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
                   "source": {
                     "columns": [
                       "userId"
@@ -5660,13 +6154,15 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "UserNotificationPreference_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "userId"
-                  ]
+                  ],
+                  "name": "UserNotificationPreference_userId_key"
                 }
               ]
             },
@@ -5757,8 +6253,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "UserSession_userId_idx_a489d58a"
+                    "name": "UserSession_userId_idx"
                   },
+                  "name": "UserSession_userId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
                   "source": {
                     "columns": [
                       "userId"
@@ -5778,23 +6277,39 @@
               "indexes": [
                 {
                   "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "UserSession_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "userId"
                   ],
-                  "name": "UserSession_userId_idx_a489d58a",
-                  "prefix": "UserSession_userId_idx",
+                  "name": "UserSession_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "revokedAt"
+                  ],
+                  "name": "UserSession_userId_revokedAt_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "UserSession_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "tokenHash"
-                  ]
+                  ],
+                  "name": "UserSession_tokenHash_key"
                 }
               ]
             },
@@ -5869,6 +6384,7 @@
                   "index": {
                     "name": "Website_ownerId_idx_e2d0c1ef"
                   },
+                  "name": "Website_ownerId_fkey",
                   "source": {
                     "columns": [
                       "ownerId"
@@ -5898,13 +6414,15 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Website_pkey"
               },
               "uniques": [
                 {
                   "columns": [
                     "slug"
-                  ]
+                  ],
+                  "name": "Website_slug_key"
                 }
               ]
             },
@@ -5978,6 +6496,7 @@
                   "index": {
                     "name": "WebsitePage_websiteId_idx_aa7167ce"
                   },
+                  "name": "WebsitePage_websiteId_fkey",
                   "source": {
                     "columns": [
                       "websiteId"
@@ -6007,7 +6526,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "WebsitePage_pkey"
               },
               "uniques": []
             },
@@ -6091,6 +6611,7 @@
                   "index": {
                     "name": "WebsiteSection_pageId_idx_8caaba4f"
                   },
+                  "name": "WebsiteSection_pageId_fkey",
                   "source": {
                     "columns": [
                       "pageId"
@@ -6120,7 +6641,40 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "WebsiteSection_pkey"
+              },
+              "uniques": []
+            },
+            "playing_with_neon": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "value": {
+                  "codecId": "pg/float4@1",
+                  "dataType": "pg/float4",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "playing_with_neon_pkey"
               },
               "uniques": []
             }
@@ -6130,742 +6684,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fdbd0552db88b031f4659ef1ace7515ebbfa7a05289bf78861c48854046e7379"
-  },
-  "execution": {
-    "executionHash": "772bfd2eed2eb15dfb73291f019b5fbc42b1b785df8c3ed59ea481de4f30028e",
-    "mutations": {
-      "defaults": [
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "AcademicLevel",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "AcademicLevel",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Accommodation",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Accommodation",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "ActivityLog",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Announcement",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Announcement",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Course",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Course",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Department",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Department",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Event",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Event",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "EventTicket",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "EventTicket",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "LoginAttempt",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "LoginAttempt",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "MediaAsset",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "MediaAsset",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Notification",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Notification",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "NotificationDelivery",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "NotificationDelivery",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "NotificationDevice",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "NotificationDevice",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "PlatformSetting",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "PlatformSetting",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "TicketOrder",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "TicketOrder",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "TicketType",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "TicketType",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "User",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "User",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "UserNotificationPreference",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "UserNotificationPreference",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "UserSession",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Website",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Website",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "WebsitePage",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "WebsitePage",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "WebsiteSection",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "WebsiteSection",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        }
-      ]
-    }
+    "storageHash": "caca963dfbbc67e656911c2d047b944b15f406c0870a724de5c29910f9d625e5"
   },
   "capabilities": {
     "postgres": {

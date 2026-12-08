@@ -99,6 +99,7 @@ async function recordEmailDelivery(input: {
   try {
     delivery = await db.orm.public.NotificationDelivery.create({
       notificationId: input.notificationId,
+      updatedAt: new Date(),
       channel: "EMAIL",
       provider: "RESEND",
       status: "PENDING",
@@ -302,7 +303,7 @@ export async function createNotification(
     userId,
     title: title.trim(),
     message: message.trim(),
-    type,
+    _type: type,
     link,
     isVisibleInApp: inAppAllowed,
     isRead: false,

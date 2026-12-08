@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -176,6 +176,15 @@ export default function LoginPage() {
                   className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
                   placeholder="Enter your password"
                 />
+              </div>
+
+              <div className="text-right">
+                <Link
+                  href="/app/forgot-password"
+                  className="text-sm font-semibold text-blue-800 hover:underline"
+                >
+                  Forgot Password?
+                </Link>
               </div>
 
               {message && (

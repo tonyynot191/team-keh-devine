@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
 
       try {
         const media = await db.orm.public.MediaAsset.create({
-          type: isImage ? "IMAGE" : "VIDEO",
+          _type: isImage ? "IMAGE" : "VIDEO",
           url: uploaded.secure_url,
           provider: "CLOUDINARY",
           publicId: uploaded.public_id,

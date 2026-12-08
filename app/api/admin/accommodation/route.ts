@@ -191,7 +191,7 @@ export async function POST(request: Request) {
     const accommodation = await db.orm.public.Accommodation.create({
       title,
       slug,
-      type,
+      _type: type,
       location,
       address,
       description,

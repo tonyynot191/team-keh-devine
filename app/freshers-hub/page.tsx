@@ -227,10 +227,10 @@ export default function FreshersHub() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-black text-blue-950">
+              <h2 className="text-2xl font-black text-blue-950 dark:text-blue-400">
                 Important University Information
               </h2>
-              <p className="mt-4 max-w-3xl leading-8 text-slate-600">
+              <p className="mt-4 max-w-3xl leading-8 text-slate-600 dark:text-slate-200">
                 For official admission requirements, registration deadlines,
                 school fees and university policies, always verify information
                 through FUTMinna's official communication channels.
@@ -239,7 +239,7 @@ export default function FreshersHub() {
                 href="https://www.futminna.edu.ng/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-block text-sm font-extrabold text-blue-800 hover:underline"
+                className="mt-6 inline-block text-sm font-extrabold text-blue-800 hover:underline dark:text-blue-400"
               >
                 Visit Official FUTMinna Website →
               </a>

@@ -113,7 +113,7 @@ export default function AcademicsPage() {
 
               <a
                 href="#resources"
-                className="rounded-xl bg-white px-7 py-4 text-sm font-extrabold text-blue-950 transition hover:bg-blue-50"
+                className="academic-dark-cta rounded-xl bg-white px-7 py-4 text-sm font-extrabold text-blue-950 transition hover:bg-blue-50"
               >
                 Explore Resources →
               </a>
@@ -411,7 +411,7 @@ export default function AcademicsPage() {
 
               <Link
                 href="/contact"
-                className="mt-8 inline-flex rounded-xl bg-white px-7 py-4 text-sm font-extrabold text-blue-950 transition hover:bg-blue-50"
+                className="academic-dark-cta mt-8 inline-flex rounded-xl bg-white px-7 py-4 text-sm font-extrabold text-blue-950 transition hover:bg-blue-50"
               >
                 Enquire About CBT Resources →
               </Link>
@@ -556,7 +556,7 @@ export default function AcademicsPage() {
 
           <Link
             href="/contact"
-            className="mt-8 inline-flex rounded-xl bg-white px-8 py-4 text-sm font-extrabold text-blue-950 transition hover:bg-blue-50"
+            className="academic-dark-cta mt-8 inline-flex rounded-xl bg-white px-8 py-4 text-sm font-extrabold text-blue-950 transition hover:bg-blue-50"
           >
             Contact Our Team →
           </Link>

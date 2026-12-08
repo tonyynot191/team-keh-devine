@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import AppBottomNavigation from "./AppBottomNavigation";
+import AppThemeProvider from "./AppThemeProvider";
 
 export default function MobileAppLayout({
   children,
@@ -7,12 +8,17 @@ export default function MobileAppLayout({
   children: ReactNode;
 }) {
   return (
-    <div
-      className="min-h-screen bg-slate-50"
-      data-app-shell="true"
-    >
-      {children}
-      <AppBottomNavigation />
-    </div>
+    <AppThemeProvider>
+      <div
+        className="app-theme-root min-h-screen bg-slate-50"
+        data-app-shell="true"
+      >
+        <div data-app-page-content="true">
+          {children}
+        </div>
+
+        <AppBottomNavigation />
+      </div>
+    </AppThemeProvider>
   );
 }

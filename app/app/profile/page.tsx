@@ -7,6 +7,7 @@ export default function MobileProfilePage() {
       <DashboardPage
         loginPath="/app/login"
         showLoadingFallback={false}
+        showMobileSettingsLink
       />
     </AppRouteLinkAdapter>
   );

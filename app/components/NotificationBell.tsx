@@ -1,9 +1,8 @@
-
+﻿
 "use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 
 type NotificationItem = {
   id: number;
@@ -49,7 +48,11 @@ function formatTime(value: string) {
   return date.toLocaleDateString();
 }
 
-export default function NotificationBell() {
+export default function NotificationBell({
+  appMode = false,
+}: {
+  appMode?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"ALL" | "UNREAD">("ALL");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -66,7 +69,7 @@ export default function NotificationBell() {
   const requestInProgress = useRef(false);
   const moreRequestInProgress = useRef(false);
   const readInProgress = useRef(new Set<number>());
-  const pathname = usePathname();
+  const hasLoadedRef = useRef(false);
 
   const loadNotifications = useCallback(async () => {
     if (requestInProgress.current) return;
@@ -105,6 +108,7 @@ export default function NotificationBell() {
       setUnreadCount(data.unreadCount ?? 0);
       setHasMore(data.hasMore ?? false);
       setNextCursor(data.nextCursor ?? null);
+      hasLoadedRef.current = true;
     } catch {
       setError("Unable to load notifications. Please try again.");
     } finally {
@@ -181,14 +185,9 @@ export default function NotificationBell() {
     }
   };
 
-    // Recheck authentication and notifications after route changes.
-useEffect(() => {
-  void loadNotifications();
-}, [pathname, loadNotifications]);
-
-  // Poll every 60 seconds only after authentication is confirmed.
+  // Refresh only after the notification panel has been opened.
   useEffect(() => {
-    if (authenticated !== true) return;
+    if (!open || authenticated !== true) return;
 
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -197,7 +196,7 @@ useEffect(() => {
     }, 60000);
 
     return () => window.clearInterval(interval);
-  }, [authenticated, loadNotifications]);
+  }, [open, authenticated, loadNotifications]);
 
   const markAsRead = async (id: number) => {
     const notification = notifications.find((item) => item.id === id);
@@ -271,14 +270,20 @@ useEffect(() => {
   if (authenticated === false) return null;
 
   return (
-    <div className="relative shrink-0">
+    <div
+      className={`relative shrink-0 ${
+        appMode ? "app-notification-bell" : ""
+      }`}
+    >
       <button
         type="button"
         onClick={() => {
           const nextOpen = !open;
           setOpen(nextOpen);
 
-          if (nextOpen) void loadNotifications();
+          if (nextOpen && !hasLoadedRef.current) {
+            void loadNotifications();
+          }
         }}
         aria-label={
           unreadCount > 0
@@ -287,7 +292,11 @@ useEffect(() => {
         }
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#10264A] shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
+        className={`relative flex h-11 w-11 items-center justify-center border shadow-sm transition ${
+          appMode
+            ? "rounded-full border-white/30 bg-white/15 text-white hover:bg-white/25"
+            : "rounded-xl border-slate-200 bg-white text-[#10264A] hover:border-blue-200 hover:bg-blue-50"
+        }`}
       >
         <svg
           className="h-6 w-6"
@@ -528,11 +537,11 @@ useEffect(() => {
 
             <div className="border-t border-slate-100 px-4 py-3 text-center">
               <Link
-                href="/dashboard"
+                href={appMode ? "/app/notifications/settings" : "/dashboard"}
                 onClick={() => setOpen(false)}
                 className="text-xs font-bold text-blue-700 hover:text-blue-900"
               >
-                Go to dashboard
+                {appMode ? "Notifications settings" : "Go to dashboard"}
               </Link>
             </div>
           </section>
@@ -541,3 +550,4 @@ useEffect(() => {
     </div>
   );
 }
+

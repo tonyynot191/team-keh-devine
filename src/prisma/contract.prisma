@@ -1,396 +1,411 @@
-
 // use prisma-8
-
-model User {
-  id                    Int       @id @default(autoincrement())
-  email                 String    @unique
-  username              String?   @unique
-  passwordHash          String
-  name                  String?
-  role                  String    @default("STUDENT")
-  isActive              Boolean   @default(true)
-
-  websites              Website[]
-  ticketOrders          TicketOrder[]
-  notifications         Notification[]
-  notificationDevices   NotificationDevice[]
-  sessions              UserSession[]
-  notificationPreference UserNotificationPreference?
-  accommodations        Accommodation[]
-  activityLogs          ActivityLog[]
-
-  createdAt             DateTime  @default(now()) @onCreate(now())
-  updatedAt             temporal.UpdatedAt
-}
-
-model Website {
-  id          Int       @id @default(autoincrement())
-  name        String
-  slug        String    @unique
-  description String?
-  content     String?
-  status      String    @default("DRAFT")
-
-  ownerId     Int
-  owner       User      @relation(fields: [ownerId], references: [id])
-
-  pages       WebsitePage[]
-
-  createdAt   DateTime  @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-}
-
-model WebsitePage {
-  id          Int       @id @default(autoincrement())
-  title       String
-  slug        String
-  isHomePage  Boolean   @default(false)
-  sortOrder   Int       @default(0)
-
-  websiteId   Int
-  website     Website   @relation(fields: [websiteId], references: [id])
-
-  sections    WebsiteSection[]
-
-  createdAt   DateTime  @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-}
-
-model WebsiteSection {
-  id          Int       @id @default(autoincrement())
-  type        String
-  title       String?
-  content     String?
-  settings    String?
-  sortOrder   Int       @default(0)
-  isVisible   Boolean   @default(true)
-
-  pageId      Int
-  page        WebsitePage @relation(fields: [pageId], references: [id])
-
-  createdAt   DateTime  @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-}
-
-model LoginAttempt {
-  id              Int      @id @default(autoincrement())
-  identifier      String   @unique
-  attempts        Int      @default(0)
-  windowStartedAt DateTime @default(now())
-  blockedUntil    DateTime?
-
-  createdAt       DateTime @default(now()) @onCreate(now())
-  updatedAt       temporal.UpdatedAt
-}
-
-model Announcement {
-  id          Int      @id @default(autoincrement())
-  title       String
-  summary     String
-  content     String
-  category    String
-  status      String   @default("DRAFT")
-  publishedAt DateTime?
-
-
-  createdAt   DateTime @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-}
-
-model Event {
-  id           Int      @id @default(autoincrement())
-  title        String
-  description  String
-  category     String
-  venue        String
-  startDate    DateTime
-  endDate      DateTime?
-  status       String   @default("DRAFT")
-  publishedAt  DateTime?
-
-  ticketTypes  TicketType[]
-  ticketOrders TicketOrder[]
-  tickets      EventTicket[]
-
-  createdAt    DateTime @default(now()) @onCreate(now())
-  updatedAt    temporal.UpdatedAt
-}
-
-model MediaAsset {
-  id             Int          @id @default(autoincrement())
-  type           String
-  url            String
-  provider       String       @default("EXTERNAL")
-  publicId       String?
-  altText        String?
-  caption        String?
-  sortOrder      Int          @default(0)
-  isFeatured     Boolean      @default(false)
-
-  announcementId Int?
-  announcement   Announcement? @relation(fields: [announcementId], references: [id])
-
-  eventId        Int?
-  event          Event?       @relation(fields: [eventId], references: [id])
-
-
-  createdAt      DateTime     @default(now()) @onCreate(now())
-  updatedAt      temporal.UpdatedAt
-}
-
-model TicketType {
-  id          Int          @id @default(autoincrement())
-  name        String
-  description String?
-  priceKobo   Int          @default(0)
-  currency    String       @default("NGN")
-  quantity    Int
-  salesStart  DateTime?
-  salesEnd    DateTime?
-  isActive    Boolean      @default(true)
-
-  eventId     Int
-  event       Event        @relation(fields: [eventId], references: [id])
-
-  tickets     EventTicket[]
-
-  createdAt   DateTime     @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-}
-
-model TicketOrder {
-  id               Int          @id @default(autoincrement())
-  orderNumber      String       @unique
-  totalAmountKobo  Int          @default(0)
-  currency         String       @default("NGN")
-  status           String       @default("PENDING_PAYMENT")
-  paymentStatus    String       @default("PENDING")
-  paymentProvider  String       @default("NONE")
-  paymentReference String?      @unique
-  expiresAt        DateTime?
-  purchaserName    String
-  purchaserEmail   String
-
-  eventId          Int
-  event             Event        @relation(fields: [eventId], references: [id])
-
-  userId           Int
-  user             User         @relation(fields: [userId], references: [id])
-
-  tickets          EventTicket[]
-
-  createdAt        DateTime     @default(now()) @onCreate(now())
-  updatedAt        temporal.UpdatedAt
-}
-
-model EventTicket {
-  id           Int          @id @default(autoincrement())
-  ticketNumber String       @unique
-  qrToken      String       @unique
-  status       String       @default("PENDING_PAYMENT")
-  checkedInAt  DateTime?
-
-  eventId      Int
-  event        Event        @relation(fields: [eventId], references: [id])
-
-  ticketTypeId Int
-  ticketType   TicketType   @relation(fields: [ticketTypeId], references: [id])
-
-  orderId      Int
-  order        TicketOrder  @relation(fields: [orderId], references: [id])
-
-  createdAt    DateTime     @default(now()) @onCreate(now())
-  updatedAt    temporal.UpdatedAt
-}
-
-model PlatformSetting {
-  id        Int      @id @default(autoincrement())
-  category  String   @unique
-  value     String
-
-  createdAt DateTime @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
-}
-
-model Department {
-  id          Int      @id @default(autoincrement())
-  name        String
-  code        String   @unique
-  description String?
-  isActive    Boolean  @default(true)
-  sortOrder   Int      @default(0)
-
-  courses     Course[]
-
-  createdAt   DateTime @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
-}
-
-model Course {
-  id           Int        @id @default(autoincrement())
-  name         String
-  code         String     @unique
-  description  String?
-  creditUnits  Int        @default(0)
-  isActive     Boolean    @default(true)
-  sortOrder    Int        @default(0)
-
-  departmentId Int
-  department   Department @relation(fields: [departmentId], references: [id])
-
-  createdAt    DateTime   @default(now()) @onCreate(now())
-  updatedAt    temporal.UpdatedAt
-}
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
 model AcademicLevel {
-  id        Int      @id @default(autoincrement())
+  id        Int                    @id(map: "AcademicLevel_pkey") @default(autoincrement())
   name      String
-  level     Int      @unique
-  isActive  Boolean  @default(true)
-  sortOrder Int      @default(0)
-
-  createdAt DateTime @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  level     Int                    @unique(map: "AcademicLevel_level_key")
+  isActive  Boolean                @default(true)
+  sortOrder Int                    @default(0)
+  createdAt DateTime(precision: 6) @default(now())
+  updatedAt DateTime(precision: 6) @default(now())
 }
 
-model Notification {
-  id               Int      @id @default(autoincrement())
-  title            String
-  message          String
-  type             String   @default("GENERAL")
-  link             String?
-  isVisibleInApp   Boolean  @default(true)
-  isRead           Boolean  @default(false)
-  readAt           DateTime?
-
-  userId           Int
-  user             User     @relation(fields: [userId], references: [id])
-
-  deliveries       NotificationDelivery[]
-
-  createdAt        DateTime @default(now()) @onCreate(now())
-  updatedAt        temporal.UpdatedAt
+model User {
+  id                         Int                         @id(map: "User_pkey") @default(autoincrement())
+  createdAt                  DateTime                    @default(now())
+  email                      String                      @unique(map: "User_email_key")
+  isActive                   Boolean                     @default(true)
+  name                       String?
+  passwordHash               String
+  role                       String                      @default("STUDENT")
+  updatedAt                  DateTime
+  username                   String?                     @unique(map: "User_username_key")
+  profileImageUrl            String?
+  profileImagePublicId       String?
+  accommodations             Accommodation[]
+  activityLogs               ActivityLog[]
+  notifications              Notification[]
+  notificationDevices        NotificationDevice[]
+  passwordResetTokens        PasswordResetToken[]
+  ticketOrders               TicketOrder[]
+  userNotificationPreference UserNotificationPreference?
+  userSessions               UserSession[]
+  websites                   Website[]
 }
 
-model NotificationDevice {
-  id         Int      @id @default(autoincrement())
-  platform   String
-
-  // Legacy FCM registration token. Nullable for FID-only registrations.
-  token      String?  @unique
-
-  // Firebase Installation ID used by the newer FCM registration API.
-  fid        String?  @unique
-
-  deviceName String?
-  isActive   Boolean  @default(true)
-  lastSeenAt DateTime @default(now())
-
-  userId     Int
-  user       User     @relation(fields: [userId], references: [id])
-
-  deliveries NotificationDelivery[]
-
-  createdAt  DateTime @default(now()) @onCreate(now())
-  updatedAt  temporal.UpdatedAt
-}
-
-model UserNotificationPreference {
-  id                          Int      @id @default(autoincrement())
-  emailNotificationsEnabled   Boolean  @default(false)
-  pushNotificationsEnabled    Boolean  @default(false)
-  inAppNotificationsEnabled   Boolean  @default(true)
-  welcomeEmailsEnabled        Boolean  @default(true)
-  accountNotificationsEnabled Boolean  @default(true)
-  eventNotificationsEnabled   Boolean  @default(true)
-  ticketNotificationsEnabled  Boolean  @default(true)
-  adminNotificationsEnabled   Boolean  @default(true)
-  maintenanceNotificationsEnabled Boolean @default(true)
-
-  userId                      Int      @unique
-  user                        User     @relation(fields: [userId], references: [id])
-
-  createdAt                   DateTime @default(now()) @onCreate(now())
-  updatedAt                   temporal.UpdatedAt
-}
-
-model NotificationDelivery {
-  id                Int      @id @default(autoincrement())
-  channel           String
-  status            String   @default("PENDING")
-  provider          String?
-  providerMessageId String?
-  providerEventAt   DateTime?
-  attempts          Int      @default(0)
-  lastAttemptAt     DateTime?
-  deliveredAt       DateTime?
-  failedAt          DateTime?
-  error             String?
-
-  notificationId   Int
-  notification     Notification @relation(fields: [notificationId], references: [id])
-
-  deviceId          Int?
-  device            NotificationDevice? @relation(fields: [deviceId], references: [id])
-
-  createdAt         DateTime @default(now()) @onCreate(now()
-  )
-  updatedAt         temporal.UpdatedAt
-}
-model UserSession {
-  id                Int       @id @default(autoincrement())
-  tokenHash         String    @unique
-  deviceName        String?
-  platform          String    @default("WEB")
-  lastUsedAt        DateTime  @default(now())
-  expiresAt         DateTime
-  absoluteExpiresAt DateTime
-  revokedAt         DateTime?
-
-  userId            Int
-  user              User      @relation(fields: [userId], references: [id])
-
-  createdAt         DateTime  @default(now()) @onCreate(now())
-}
 model Accommodation {
-  id                 Int         @id @default(autoincrement())
+  id                 Int       @id(map: "Accommodation_pkey") @default(autoincrement())
   title              String
-  slug               String      @unique
-  type               String
+  slug               String    @unique(map: "Accommodation_slug_key")
+  _type              String    @map("type")
   location           String
   address            String?
   description        String
   facilities         String?
   photoUrls          String?
   rentAmountKobo     Int?
-  currency           String      @default("NGN")
+  currency           String    @default("NGN")
   paymentPeriod      String?
-  availabilityStatus String      @default("AVAILABLE")
-  status             String      @default("DRAFT")
+  availabilityStatus String    @default("AVAILABLE")
+  status             String    @default("DRAFT")
   contactName        String?
   contactPhone       String?
   contactEmail       String?
   publishedAt        DateTime?
-
   createdById        Int?
-  createdBy          User?       @relation(fields: [createdById], references: [id])
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now())
+  createdBy          User?     @relation(fields: [createdById], references: [id], map: "Accommodation_createdById_fkey")
 
-
-  createdAt          DateTime    @default(now()) @onCreate(now())
-  updatedAt          temporal.UpdatedAt
+  @@index([createdById], map: "Accommodation_createdById_idx")
 }
 
 model ActivityLog {
-  id          Int       @id @default(autoincrement())
+  id          Int      @id(map: "ActivityLog_pkey") @default(autoincrement())
   action      String
   entityType  String
   entityId    Int?
   description String
   metadata    String?
-  platform    String    @default("WEB")
-
+  platform    String   @default("WEB")
   userId      Int?
-  user        User?     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id], map: "ActivityLog_userId_fkey")
 
-  createdAt   DateTime  @default(now()) @onCreate(now())
+  @@index([userId], map: "ActivityLog_userId_idx")
+}
+
+model Announcement {
+  id          Int                     @id(map: "Announcement_pkey") @default(autoincrement())
+  title       String
+  summary     String
+  content     String
+  category    String
+  status      String                  @default("DRAFT")
+  publishedAt DateTime(precision: 6)?
+  createdAt   DateTime(precision: 6)  @default(now())
+  updatedAt   DateTime(precision: 6)
+  mediaAssets MediaAsset[]
+
+  @@index([status, publishedAt], map: "Announcement_status_publishedAt_idx")
+}
+
+model Department {
+  id          Int                    @id(map: "Department_pkey") @default(autoincrement())
+  name        String
+  code        String                 @unique(map: "Department_code_key")
+  description String?
+  isActive    Boolean                @default(true)
+  sortOrder   Int                    @default(0)
+  createdAt   DateTime(precision: 6) @default(now())
+  updatedAt   DateTime(precision: 6) @default(now())
+  courses     Course[]
+}
+
+model Course {
+  id           Int                    @id(map: "Course_pkey") @default(autoincrement())
+  name         String
+  code         String                 @unique(map: "Course_code_key")
+  description  String?
+  creditUnits  Int                    @default(0)
+  isActive     Boolean                @default(true)
+  sortOrder    Int                    @default(0)
+  departmentId Int
+  createdAt    DateTime(precision: 6) @default(now())
+  updatedAt    DateTime(precision: 6) @default(now())
+  department   Department             @relation(fields: [departmentId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Course_departmentId_fkey")
+
+  @@index([departmentId], map: "Course_departmentId_idx")
+}
+
+model Event {
+  id           Int                     @id(map: "Event_pkey") @default(autoincrement())
+  title        String
+  description  String
+  category     String
+  venue        String
+  startDate    DateTime(precision: 6)
+  endDate      DateTime(precision: 6)?
+  status       String                  @default("DRAFT")
+  publishedAt  DateTime(precision: 6)?
+  createdAt    DateTime(precision: 6)  @default(now())
+  updatedAt    DateTime(precision: 6)
+  eventTickets EventTicket[]
+  mediaAssets  MediaAsset[]
+  ticketOrders TicketOrder[]
+  ticketTypes  TicketType[]
+
+  @@index([status, startDate], map: "Event_status_startDate_idx")
+}
+
+model TicketOrder {
+  id               Int                     @id(map: "TicketOrder_pkey") @default(autoincrement())
+  orderNumber      String                  @unique(map: "TicketOrder_orderNumber_key")
+  totalAmountKobo  Int                     @default(0)
+  currency         String                  @default("NGN")
+  status           String                  @default("PENDING_PAYMENT")
+  paymentStatus    String                  @default("PENDING")
+  paymentProvider  String                  @default("NONE")
+  paymentReference String?                 @unique(map: "TicketOrder_paymentReference_key")
+  purchaserName    String
+  purchaserEmail   String
+  eventId          Int
+  userId           Int
+  createdAt        DateTime(precision: 6)  @default(now())
+  updatedAt        DateTime(precision: 6)  @default(now())
+  expiresAt        DateTime(precision: 6)?
+  eventTickets     EventTicket[]
+  event            Event                   @relation(fields: [eventId], references: [id], map: "TicketOrder_eventId_fkey", index: "TicketOrder_eventId_status_idx")
+  user             User                    @relation(fields: [userId], references: [id], map: "TicketOrder_userId_fkey", index: "TicketOrder_userId_createdAt_idx")
+
+  @@index([eventId, status], map: "TicketOrder_eventId_status_idx")
+  @@index([userId, createdAt], map: "TicketOrder_userId_createdAt_idx")
+  @@check(expression: sql`("totalAmountKobo" >= 0)`, map: "TicketOrder_totalAmountKobo_check")
+}
+
+model TicketType {
+  id           Int                     @id(map: "TicketType_pkey") @default(autoincrement())
+  name         String
+  description  String?
+  priceKobo    Int                     @default(0)
+  currency     String                  @default("NGN")
+  quantity     Int
+  salesStart   DateTime(precision: 6)?
+  salesEnd     DateTime(precision: 6)?
+  isActive     Boolean                 @default(true)
+  eventId      Int
+  createdAt    DateTime(precision: 6)  @default(now())
+  updatedAt    DateTime(precision: 6)  @default(now())
+  eventTickets EventTicket[]
+  event        Event                   @relation(fields: [eventId], references: [id], map: "TicketType_eventId_fkey", index: "TicketType_eventId_isActive_idx")
+
+  @@index([eventId, isActive], map: "TicketType_eventId_isActive_idx")
+  @@check(expression: sql`("priceKobo" >= 0)`, map: "TicketType_priceKobo_check")
+  @@check(expression: sql`(quantity >= 0)`, map: "TicketType_quantity_check")
+  @@check(expression: sql`(("salesStart" IS NULL) OR ("salesEnd" IS NULL) OR ("salesEnd" >= "salesStart"))`, map: "TicketType_sales_dates_check")
+}
+
+model EventTicket {
+  id           Int                     @id(map: "EventTicket_pkey") @default(autoincrement())
+  ticketNumber String                  @unique(map: "EventTicket_ticketNumber_key")
+  qrToken      String                  @unique(map: "EventTicket_qrToken_key")
+  status       String                  @default("PENDING_PAYMENT")
+  checkedInAt  DateTime(precision: 6)?
+  eventId      Int
+  ticketTypeId Int
+  orderId      Int
+  createdAt    DateTime(precision: 6)  @default(now())
+  updatedAt    DateTime(precision: 6)  @default(now())
+  event        Event                   @relation(fields: [eventId], references: [id], map: "EventTicket_eventId_fkey", index: "EventTicket_eventId_status_idx")
+  order        TicketOrder             @relation(fields: [orderId], references: [id], map: "EventTicket_orderId_fkey")
+  ticketType   TicketType              @relation(fields: [ticketTypeId], references: [id], map: "EventTicket_ticketTypeId_fkey", index: false)
+
+  @@index([eventId, status], map: "EventTicket_eventId_status_idx")
+  @@index([orderId], map: "EventTicket_orderId_idx")
+}
+
+model LoginAttempt {
+  id              Int       @id(map: "LoginAttempt_pkey") @default(autoincrement())
+  attempts        Int       @default(0)
+  blockedUntil    DateTime?
+  createdAt       DateTime  @default(now())
+  identifier      String    @unique(map: "LoginAttempt_identifier_key")
+  updatedAt       DateTime
+  windowStartedAt DateTime  @default(now())
+}
+
+model MediaAsset {
+  id             Int                    @id(map: "MediaAsset_pkey") @default(autoincrement())
+  _type          String                 @map("type")
+  url            String
+  provider       String                 @default("EXTERNAL")
+  publicId       String?
+  altText        String?
+  caption        String?
+  sortOrder      Int                    @default(0)
+  isFeatured     Boolean                @default(false)
+  announcementId Int?
+  eventId        Int?
+  createdAt      DateTime(precision: 6) @default(now())
+  updatedAt      DateTime(precision: 6) @default(now())
+  announcement   Announcement?          @relation(fields: [announcementId], references: [id], map: "MediaAsset_announcementId_fkey", index: "MediaAsset_announcementId_sortOrder_idx")
+  event          Event?                 @relation(fields: [eventId], references: [id], map: "MediaAsset_eventId_fkey", index: "MediaAsset_eventId_sortOrder_idx")
+
+  @@index([announcementId, sortOrder], map: "MediaAsset_announcementId_sortOrder_idx")
+  @@index([eventId, sortOrder], map: "MediaAsset_eventId_sortOrder_idx")
+  @@check(expression: sql`((("announcementId" IS NOT NULL) AND ("eventId" IS NULL)) OR (("announcementId" IS NULL) AND ("eventId" IS NOT NULL)))`, map: "MediaAsset_one_parent_check")
+}
+
+model Notification {
+  id                     Int                     @id(map: "Notification_pkey") @default(autoincrement())
+  title                  String
+  message                String
+  _type                  String                  @default("GENERAL") @map("type")
+  link                   String?
+  isRead                 Boolean                 @default(false)
+  readAt                 DateTime(precision: 6)?
+  userId                 Int
+  createdAt              DateTime(precision: 6)  @default(now())
+  updatedAt              DateTime(precision: 6)  @default(now())
+  isVisibleInApp         Boolean                 @default(true)
+  notificationDeliveries NotificationDelivery[]
+  user                   User                    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Notification_userId_fkey", index: "Notification_userId_createdAt_id_idx")
+
+  @@index([userId, createdAt, id], map: "Notification_userId_createdAt_id_idx")
+  @@index([userId, createdAt], map: "Notification_userId_createdAt_idx")
+  @@index([userId, isRead], map: "Notification_userId_isRead_idx")
+}
+
+model NotificationDevice {
+  id                     Int                    @id(map: "NotificationDevice_pkey") @default(autoincrement())
+  platform               String
+  token                  String?                @unique(map: "NotificationDevice_token_key")
+  deviceName             String?
+  isActive               Boolean                @default(true)
+  lastSeenAt             DateTime               @default(now())
+  userId                 Int
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @default(now())
+  fid                    String?                @unique(map: "NotificationDevice_fid_key")
+  notificationDeliveries NotificationDelivery[]
+  user                   User                   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "NotificationDevice_userId_fkey", index: "NotificationDevice_userId_isActive_idx")
+
+  @@index([platform], map: "NotificationDevice_platform_idx")
+  @@index([userId, isActive], map: "NotificationDevice_userId_isActive_idx")
+}
+
+model NotificationDelivery {
+  id                Int                 @id(map: "NotificationDelivery_pkey") @default(autoincrement())
+  channel           String
+  status            String              @default("PENDING")
+  provider          String?
+  providerMessageId String?
+  attempts          Int                 @default(0)
+  lastAttemptAt     DateTime?
+  deliveredAt       DateTime?
+  failedAt          DateTime?
+  error             String?
+  notificationId    Int
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime
+  providerEventAt   DateTime?
+  deviceId          Int?
+  device            NotificationDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "NotificationDelivery_deviceId_fkey")
+  notification      Notification        @relation(fields: [notificationId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "NotificationDelivery_notificationId_fkey", index: "NotificationDelivery_notificationId_channel_idx")
+
+  @@index([deviceId], map: "NotificationDelivery_deviceId_idx")
+  @@index([notificationId, channel], map: "NotificationDelivery_notificationId_channel_idx")
+  @@index([status, createdAt], map: "NotificationDelivery_status_createdAt_idx")
+}
+
+model PasswordResetToken {
+  id        Int                           @id(map: "PasswordResetToken_pkey") @default(autoincrement())
+  tokenHash String                        @unique(map: "PasswordResetToken_tokenHash_key")
+  userId    Int
+  expiresAt DateTime(storage: timestamp)
+  usedAt    DateTime(storage: timestamp)?
+  createdAt DateTime(storage: timestamp)  @default(now())
+  user      User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PasswordResetToken_userId_fkey")
+
+  @@index([expiresAt], map: "PasswordResetToken_expiresAt_idx")
+  @@index([userId], map: "PasswordResetToken_userId_idx")
+}
+
+model PlatformSetting {
+  id        Int                    @id(map: "PlatformSetting_pkey") @default(autoincrement())
+  category  String                 @unique(map: "PlatformSetting_category_key")
+  value     String                 @default("{}")
+  createdAt DateTime(precision: 6) @default(now())
+  updatedAt DateTime(precision: 6) @default(now())
+}
+
+model PlayingWithNeon {
+  id    Int                     @id(map: "playing_with_neon_pkey") @default(autoincrement())
+  name  String
+  value Float(storage: float4)?
+
+  @@map("playing_with_neon")
+}
+
+model UserNotificationPreference {
+  id                              Int      @id(map: "UserNotificationPreference_pkey") @default(autoincrement())
+  emailNotificationsEnabled       Boolean  @default(false)
+  pushNotificationsEnabled        Boolean  @default(true)
+  inAppNotificationsEnabled       Boolean  @default(true)
+  welcomeEmailsEnabled            Boolean  @default(true)
+  accountNotificationsEnabled     Boolean  @default(true)
+  eventNotificationsEnabled       Boolean  @default(true)
+  ticketNotificationsEnabled      Boolean  @default(true)
+  adminNotificationsEnabled       Boolean  @default(true)
+  maintenanceNotificationsEnabled Boolean  @default(true)
+  userId                          Int      @unique(map: "UserNotificationPreference_userId_key")
+  createdAt                       DateTime @default(now())
+  updatedAt                       DateTime
+  user                            User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserNotificationPreference_userId_fkey")
+}
+
+model UserSession {
+  id                Int       @id(map: "UserSession_pkey") @default(autoincrement())
+  tokenHash         String    @unique(map: "UserSession_tokenHash_key")
+  deviceName        String?
+  platform          String    @default("WEB")
+  lastUsedAt        DateTime  @default(now())
+  expiresAt         DateTime
+  absoluteExpiresAt DateTime
+  revokedAt         DateTime?
+  userId            Int
+  createdAt         DateTime  @default(now())
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "UserSession_userId_fkey")
+
+  @@index([expiresAt], map: "UserSession_expiresAt_idx")
+  @@index([userId], map: "UserSession_userId_idx")
+  @@index([userId, revokedAt], map: "UserSession_userId_revokedAt_idx")
+}
+
+model Website {
+  id           Int           @id(map: "Website_pkey") @default(autoincrement())
+  createdAt    DateTime      @default(now())
+  description  String?
+  name         String
+  ownerId      Int
+  slug         String        @unique(map: "Website_slug_key")
+  status       String        @default("DRAFT")
+  updatedAt    DateTime
+  content      String?
+  websitePages WebsitePage[]
+  owner        User          @relation(fields: [ownerId], references: [id], map: "Website_ownerId_fkey")
+
+  @@index([ownerId], name: "Website_ownerId_idx")
+}
+
+model WebsitePage {
+  id              Int              @id(map: "WebsitePage_pkey") @default(autoincrement())
+  createdAt       DateTime         @default(now())
+  isHomePage      Boolean          @default(false)
+  slug            String
+  sortOrder       Int              @default(0)
+  title           String
+  updatedAt       DateTime
+  websiteId       Int
+  websiteSections WebsiteSection[]
+  website         Website          @relation(fields: [websiteId], references: [id], map: "WebsitePage_websiteId_fkey")
+
+  @@index([websiteId], name: "WebsitePage_websiteId_idx")
+}
+
+model WebsiteSection {
+  id        Int         @id(map: "WebsiteSection_pkey") @default(autoincrement())
+  content   String?
+  createdAt DateTime    @default(now())
+  isVisible Boolean     @default(true)
+  pageId    Int
+  settings  String?
+  sortOrder Int         @default(0)
+  title     String?
+  _type     String      @map("type")
+  updatedAt DateTime
+  page      WebsitePage @relation(fields: [pageId], references: [id], map: "WebsiteSection_pageId_fkey")
+
+  @@index([pageId], name: "WebsiteSection_pageId_idx")
 }

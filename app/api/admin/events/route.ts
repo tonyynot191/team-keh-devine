@@ -132,6 +132,7 @@ export async function POST(request: Request) {
       endDate,
       status,
       publishedAt: status === "PUBLISHED" ? new Date() : null,
+      updatedAt: new Date(),
     });
 
     // Notify the administrator who created the event.

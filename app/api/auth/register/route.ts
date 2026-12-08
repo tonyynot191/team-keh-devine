@@ -149,6 +149,7 @@ export async function POST(request: Request) {
       username,
       passwordHash,
       role: "STUDENT",
+      updatedAt: new Date(),
     });
 
     await createSession(user.id);

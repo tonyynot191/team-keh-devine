@@ -98,6 +98,7 @@ export async function POST(request: Request) {
       category,
       status,
       publishedAt: status === "PUBLISHED" ? new Date() : null,
+      updatedAt: new Date(),
     });
         if (status === "PUBLISHED") {
       try {

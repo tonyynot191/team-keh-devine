@@ -84,6 +84,7 @@ export async function sendPushNotification(
     if (devices.length === 0) {
       await db.orm.public.NotificationDelivery.create({
         notificationId: input.notificationId,
+        updatedAt: new Date(),
         deviceId: null,
         channel: "PUSH",
         provider: "FIREBASE",
@@ -107,6 +108,7 @@ export async function sendPushNotification(
         const delivery =
           await db.orm.public.NotificationDelivery.create({
             notificationId: input.notificationId,
+        updatedAt: new Date(),
             deviceId: device.id,
             channel: "PUSH",
             provider: "FIREBASE",

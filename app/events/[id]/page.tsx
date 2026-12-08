@@ -181,7 +181,7 @@ async function EventDetails({
                       key={item.id}
                       className="min-w-0 overflow-hidden rounded-xl border border-gray-100"
                     >
-                      {item.type === "IMAGE" ? (
+                      {item._type === "IMAGE"? (
                         <a
                           href={item.url}
                           target="_blank"

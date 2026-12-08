@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/src/prisma/db";
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
 
@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
     }
 
     const media = await db.orm.public.MediaAsset.create({
-      type,
+      _type: type,
       url,
       provider: "EXTERNAL",
       altText,

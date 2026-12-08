@@ -138,7 +138,7 @@ export async function DELETE(
 
       configureCloudinary();
 
-      const resourceType = existing.type === "VIDEO" ? "video" : "image";
+      const resourceType = existing._type === "VIDEO" ? "video" : "image";
 
       const result = await cloudinary.uploader.destroy(
         existing.publicId,

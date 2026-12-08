@@ -1,7 +1,9 @@
+
 "use client";
 
-import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import NotificationBell from "@/app/components/NotificationBell";
 import {
   BookOpen,
   Building2,
@@ -74,23 +76,28 @@ export default function MobileAppHome({
   const user = initialUser;
 
   const displayName = user?.name?.trim() || user?.username || "Student";
-  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <>
       {!user ? (
         <main
-  data-guest-home="true"
-  className="flex min-h-screen flex-col overflow-hidden bg-slate-950 text-white"
->
+          data-guest-home="true"
+          className="flex min-h-screen flex-col overflow-hidden bg-slate-950 text-white"
+        >
           <div className="relative flex flex-1 flex-col justify-between px-7 pb-12 pt-[max(3rem,env(safe-area-inset-top))]">
             <div className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-20 -left-24 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl" />
 
             <div className="relative">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-xl font-black text-blue-950 shadow-lg">
-                TK
-              </div>
+              <Image
+                src="/team-keh-devine-logo.png"
+                alt="Team Keh & Devine"
+                width={56}
+                height={56}
+                priority
+                className="h-14 w-14 rounded-2xl bg-white p-1 object-contain shadow-lg"
+              />
+
               <p className="mt-4 text-sm font-bold tracking-[0.2em] text-blue-200">
                 TEAM KEH & DEVINE
               </p>
@@ -166,9 +173,15 @@ export default function MobileAppHome({
             <div className="mx-auto max-w-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-sm font-black text-blue-950">
-                    TK
-                  </div>
+                  <Image
+                    src="/team-keh-devine-logo.png"
+                    alt="Team Keh & Devine"
+                    width={44}
+                    height={44}
+                    priority
+                    className="h-11 w-11 rounded-xl bg-white p-1 object-contain"
+                  />
+
                   <div>
                     <p className="text-sm font-bold text-white">
                       Team Keh & Devine
@@ -179,22 +192,18 @@ export default function MobileAppHome({
                   </div>
                 </div>
 
-                <Link
-                  href="/app/profile"
-                  aria-label="Open your profile"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-white/15 font-bold text-white"
-                >
-                  {initial}
-                </Link>
+                <NotificationBell appMode />
               </div>
 
               <div className="mt-9">
                 <p className="text-sm font-semibold text-blue-200">
                   Welcome back,
                 </p>
+
                 <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
                   {displayName}
                 </h1>
+
                 <p className="mt-2 text-sm font-medium text-blue-100">
                   What would you like to explore today?
                 </p>
@@ -208,6 +217,7 @@ export default function MobileAppHome({
                 <h2 className="text-lg font-bold text-slate-900">
                   Explore services
                 </h2>
+
                 <span className="text-xs font-semibold text-slate-600">
                   Your student essentials
                 </span>
@@ -250,6 +260,7 @@ export default function MobileAppHome({
             <section className="rounded-2xl bg-blue-950 p-5 text-white">
               <div className="flex items-center gap-2 text-blue-200">
                 <Sparkles size={17} />
+
                 <p className="text-xs font-bold uppercase tracking-wider">
                   Need a starting point?
                 </p>
@@ -266,7 +277,7 @@ export default function MobileAppHome({
 
               <Link
                 href="/app/services#freshers-hub"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-blue-950"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-blue-950 dark:bg-blue-950 dark:text-white"
               >
                 Open Freshers' Hub
                 <ArrowRight size={16} />
@@ -275,6 +286,7 @@ export default function MobileAppHome({
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
               <h2 className="font-bold text-slate-950">Your account</h2>
+
               <p className="mt-1 text-sm font-medium text-slate-600">
                 {user.email}
               </p>

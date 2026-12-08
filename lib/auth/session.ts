@@ -1,4 +1,4 @@
-
+﻿
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
@@ -90,7 +90,6 @@ export async function verifySession(): Promise<{
       return null;
     }
 
-    const settings = await getSecuritySettings();
 
     const renewalThreshold =
       RENEWAL_INTERVAL_MINUTES * 60 * 1000;
@@ -100,6 +99,7 @@ export async function verifySession(): Promise<{
       renewalThreshold;
 
     if (shouldRenew) {
+    const settings = await getSecuritySettings();
       const inactivityExpiry = new Date(
         now.getTime() +
           settings.sessionDurationDays * 24 * 60 * 60 * 1000
@@ -157,3 +157,4 @@ export async function deleteSession() {
     cookieStore.delete(COOKIE_NAME);
   }
 }
+

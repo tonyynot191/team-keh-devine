@@ -1,4 +1,4 @@
-import { db } from "@/src/prisma/db";
+﻿import { db } from "@/src/prisma/db";
 import { verifySession } from "@/lib/auth/session";
 
 const noStoreHeaders = {
@@ -6,7 +6,6 @@ const noStoreHeaders = {
 };
 
 export async function GET() {
-  // Keep this outside try/catch.
   const session = await verifySession();
 
   if (!session) {
@@ -49,6 +48,7 @@ export async function GET() {
           email: user.email,
           username: user.username,
           role: user.role,
+          profileImageUrl: user.profileImageUrl,
         },
       },
       {

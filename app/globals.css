@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 :root {
@@ -87,7 +88,6 @@ body {
   transform: translateY(-3px);
 }
 
-/* Dashboard movement */
 @keyframes dashboardFloat {
   0%, 100% {
     transform: translateY(0);
@@ -98,7 +98,6 @@ body {
   }
 }
 
-/* Graduation cap movement */
 @keyframes capFloat {
   0%, 100% {
     transform: translateY(0) rotate(0);
@@ -109,7 +108,6 @@ body {
   }
 }
 
-/* Service card entrance */
 @keyframes cardEntrance {
   from {
     opacity: 0;
@@ -122,7 +120,6 @@ body {
   }
 }
 
-/* Progress animation */
 @keyframes progressGrow {
   from {
     width: 0;
@@ -133,7 +130,6 @@ body {
   }
 }
 
-/* Moving light effect */
 @keyframes progressShimmer {
   0% {
     transform: translateX(-100%);
@@ -144,7 +140,6 @@ body {
   }
 }
 
-/* Floating badge */
 @keyframes badgeFloat {
   0%, 100% {
     transform: translateY(0);
@@ -155,7 +150,6 @@ body {
   }
 }
 
-/* Accessibility: respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .hero-dashboard,
   .hero-cap,
@@ -179,4 +173,267 @@ body {
   .hero-progress-card {
     transition: none;
   }
+}
+
+/* =========================================
+   TEAM KEH & DEVINE - MOBILE APP DARK THEME
+   Scoped to the mobile app only.
+========================================= */
+
+/* Main app background */
+[data-app-theme="dark"] [data-app-shell] {
+  color-scheme: dark;
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+/* -----------------------------------------
+   CARD AND CONTENT SURFACES
+----------------------------------------- */
+
+/* White cards become dark slate */
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-white"] {
+  background-color: #1e293b !important;
+}
+
+/* Light neutral surfaces */
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-slate-50"],
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-gray-50"] {
+  background-color: #0f172a !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-slate-100"],
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-gray-100"] {
+  background-color: #1e293b !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-gray-200"] {
+  background-color: #334155 !important;
+}
+
+/* -----------------------------------------
+   TEXT INSIDE CARDS
+----------------------------------------- */
+
+/* Card containers inherit white text */
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-white"] {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+/* All common text elements inside cards */
+[data-app-theme="dark"] [data-app-page-content] [class~="bg-white"] :is(
+  h1, h2, h3, h4, h5, h6,
+  p, span, small, label,
+  strong, em, li, a
+) {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+/* Neutral text utilities throughout app content */
+[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-950"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-900"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-800"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-700"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-600"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-500"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-900"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-800"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-700"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-600"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-500"] {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+/* Blue text utilities become white in dark mode */
+[data-app-theme="dark"] [data-app-page-content] [class*="text-blue-"] {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Explicit white text stays white, including CTA links */
+[data-app-theme="dark"] [data-app-page-content] [class~="text-white"],
+[data-app-theme="dark"] [data-app-page-content] [class~="text-white"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* -----------------------------------------
+   BUTTONS
+----------------------------------------- */
+
+/* White-background buttons have dark text */
+[data-app-theme="dark"] [data-app-page-content] button[class~="bg-white"],
+[data-app-theme="dark"] [data-app-page-content] button[class~="bg-white"] *,
+[data-app-theme="dark"] [data-app-page-content] a[class~="bg-white"][class*="rounded-xl"],
+[data-app-theme="dark"] [data-app-page-content] a[class~="bg-white"][class*="rounded-xl"] * {
+  color: #172554 !important;
+  -webkit-text-fill-color: #172554 !important;
+}
+
+/* Preserve white text on blue buttons and blue banners */
+[data-app-theme="dark"] [data-app-page-content] button[class*="bg-blue-"],
+[data-app-theme="dark"] [data-app-page-content] button[class*="bg-blue-"] *,
+[data-app-theme="dark"] [data-app-page-content] a[class*="bg-blue-"],
+[data-app-theme="dark"] [data-app-page-content] a[class*="bg-blue-"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* -----------------------------------------
+   BORDERS
+----------------------------------------- */
+
+[data-app-theme="dark"] [data-app-page-content] [class~="border-slate-200"],
+[data-app-theme="dark"] [data-app-page-content] [class~="border-slate-100"],
+[data-app-theme="dark"] [data-app-page-content] [class~="border-gray-200"],
+[data-app-theme="dark"] [data-app-page-content] [class~="border-gray-100"] {
+  border-color: #334155 !important;
+}
+
+/* -----------------------------------------
+   FORM CONTROLS
+----------------------------------------- */
+
+[data-app-theme="dark"] [data-app-page-content] input,
+[data-app-theme="dark"] [data-app-page-content] textarea,
+[data-app-theme="dark"] [data-app-page-content] select {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+[data-app-theme="dark"] [data-app-page-content] input::placeholder,
+[data-app-theme="dark"] [data-app-page-content] textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* -----------------------------------------
+   BOTTOM NAVIGATION
+   Keep its independent styling.
+----------------------------------------- */
+
+[data-app-theme="dark"] [data-app-shell] [data-app-bottom-nav="true"] {
+  background-color: rgba(15, 23, 42, 0.97) !important;
+  border-color: #334155 !important;
+  color: #cbd5e1;
+}
+
+[data-app-theme="dark"] [data-app-shell] [data-app-bottom-nav="true"] a {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+}
+
+[data-app-theme="dark"] [data-app-shell] [data-app-bottom-nav="true"] a.text-blue-900 {
+  color: #93c5fd !important;
+  -webkit-text-fill-color: #93c5fd !important;
+}
+
+/* -----------------------------------------
+   NOTIFICATION PANEL
+----------------------------------------- */
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #e2e8f0;
+}
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] h2,
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] p {
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+}
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="border-slate-100"],
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="border-slate-200"] {
+  border-color: #334155 !important;
+}
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="bg-white"] {
+  background-color: #1e293b !important;
+}
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="bg-slate-100"] {
+  background-color: #334155 !important;
+}
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="bg-blue-50"] {
+  background-color: #172554 !important;
+}
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] button:hover {
+  background-color: #334155;
+}
+
+[data-app-theme="dark"] [data-app-shell] .app-notification-bell > button {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+/* Academic Hub action links — white text in dark mode */
+[data-app-theme="dark"] [data-app-page-content] a:not([class*="bg-"]) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] a:not([class*="bg-"]) * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* Academic Hub CTA links */
+[data-app-theme="dark"] [data-app-page-content] .academic-dark-cta {
+  background-color: #334155 !important;
+  border-color: #64748b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .academic-dark-cta:hover {
+  background-color: #475569 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .academic-dark-cta * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ACADEMIC HUB CTA LINKS - DARK MODE */
+[data-app-theme="dark"] [data-app-page-content] a[class~="academic-dark-cta"][class~="bg-white"][class*="rounded-xl"] {
+  background-color: #334155 !important;
+  border-color: #64748b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transition: none !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] a[class~="academic-dark-cta"][class~="bg-white"][class*="rounded-xl"]:hover {
+  background-color: #475569 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] a[class~="academic-dark-cta"][class~="bg-white"][class*="rounded-xl"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transition: none !important;
+}
+
+
+/* Prevent accidental text selection throughout the mobile app. */
+[data-app-shell="true"],
+[data-app-shell="true"] * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Keep form controls editable and their text selectable. */
+[data-app-shell="true"] input,
+[data-app-shell="true"] textarea,
+[data-app-shell="true"] select,
+[data-app-shell="true"] [contenteditable="true"],
+[data-app-shell="true"] [contenteditable=""],
+[data-app-shell="true"] [role="textbox"] {
+  -webkit-user-select: text;
+  user-select: text;
 }

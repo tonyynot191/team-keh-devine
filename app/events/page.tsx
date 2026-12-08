@@ -1,4 +1,4 @@
-﻿
+
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -51,31 +51,31 @@ async function PublishedEvents({ basePath }: { basePath: string }) {
       {events.map((event) => (
         <article
           key={event.id}
-          className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
+          className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
         >
           <div className="p-6">
-            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
+            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
               {event.category}
             </span>
 
-            <h3 className="mt-4 text-xl font-bold text-gray-900">
+            <h3 className="mt-4 text-xl font-bold text-gray-900 dark:text-blue-300">
               {event.title}
             </h3>
 
-            <p className="mt-3 whitespace-pre-wrap text-gray-600">
+            <p className="mt-3 whitespace-pre-wrap text-gray-600 dark:text-blue-200">
               {event.description.length > 180
                 ? `${event.description.slice(0, 180)}...`
                 : event.description}
             </p>
 
-            <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600">
+            <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600 dark:border-slate-700 dark:text-blue-200">
               <p>
-                <strong className="text-gray-900">Venue:</strong>{" "}
+                <strong className="text-gray-900 dark:text-blue-300">Venue:</strong>{" "}
                 {event.venue}
               </p>
 
               <p>
-                <strong className="text-gray-900">Starts:</strong>{" "}
+                <strong className="text-gray-900 dark:text-blue-300">Starts:</strong>{" "}
                 {new Date(event.startDate).toLocaleString()}
               </p>
             </div>

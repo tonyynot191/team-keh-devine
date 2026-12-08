@@ -107,6 +107,7 @@ export async function GET() {
 
     const created = await db.orm.public.UserNotificationPreference.create({
       userId: user.id,
+        updatedAt: new Date(),
       ...DEFAULT_PREFERENCES,
     });
 
@@ -161,6 +162,7 @@ export async function PUT(request: Request) {
     } else {
       await db.orm.public.UserNotificationPreference.create({
         userId: user.id,
+        updatedAt: new Date(),
         ...DEFAULT_PREFERENCES,
         ...validation.updates,
       });

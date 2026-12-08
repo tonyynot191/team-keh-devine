@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import AdvertisingPage from "../../advertising/page";
 import FreshersHubPage from "../../freshers-hub/page";
 import AnnouncementsPage from "../../announcements/page";
@@ -8,8 +8,8 @@ export default function MobileServicesPage() {
   return (
     <AppRouteLinkAdapter>
       <main className="min-h-screen w-full min-w-0 overflow-x-hidden bg-slate-50 pb-24">
-        <section className="bg-linear-to-br from-slate-950 via-blue-950 to-blue-900 px-5 py-8 text-white">
-          <div className="mx-auto max-w-xl">
+        <section className="bg-linear-to-br from-slate-950 via-blue-950 to-blue-900 px-5 py-8 text-white lg:px-10 lg:py-14">
+          <div className="mx-auto w-full max-w-xl lg:max-w-7xl">
             <p className="text-sm font-semibold text-blue-200">
               TEAM KEH & DEVINE
             </p>
@@ -20,7 +20,7 @@ export default function MobileServicesPage() {
           </div>
         </section>
 
-        <div className="mx-auto w-full max-w-xl min-w-0 space-y-8 px-4 py-8">
+        <div className="mx-auto w-full max-w-xl min-w-0 space-y-8 px-4 py-8 lg:max-w-7xl lg:space-y-12 lg:px-10 lg:py-12">
           <Link
             href="/app/accommodation"
             className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300"
@@ -35,7 +35,7 @@ export default function MobileServicesPage() {
               Browse verified hostels, rooms and apartments published by Team Keh & Devine.
             </p>
             <span className="mt-4 inline-block text-sm font-bold text-blue-800">
-              Browse accommodation →
+              Browse accommodation â†’
             </span>
           </Link>
 

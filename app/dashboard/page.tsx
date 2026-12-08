@@ -1,4 +1,4 @@
-﻿
+
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/src/prisma/db";
@@ -6,11 +6,12 @@ import { verifySession } from "@/lib/auth/session";
 import { connection } from "next/server";
 import TicketQr from "./TicketQr";
 import TicketOrderActions from "./TicketOrderActions";
+import { Settings } from "lucide-react";
 
 function formatPrice(priceKobo: number) {
   if (priceKobo === 0) return "Free";
 
-  return `₦${(priceKobo / 100).toLocaleString("en-NG", {
+  return `?${(priceKobo / 100).toLocaleString("en-NG", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -25,8 +26,10 @@ function formatDate(value: Date | string) {
 
 async function ProtectedDashboard({
   loginPath = "/login",
+  showMobileSettingsLink = false,
 }: {
   loginPath?: string;
+  showMobileSettingsLink?: boolean;
 }) {
   await connection();
 
@@ -118,16 +121,31 @@ async function ProtectedDashboard({
     <main className="min-h-screen bg-slate-50 p-6 pb-24">
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">
-              Welcome, {user.name || "User"}
-            </h1>
+          <div className="flex items-center gap-4">
+            {showMobileSettingsLink && (
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-xl font-bold text-blue-800">
+                {user.profileImageUrl ? (
+                  <img
+                    src={user.profileImageUrl}
+                    alt="Profile picture"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  (user.name || user.username || "S").charAt(0).toUpperCase()
+                )}
+              </div>
+            )}
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900">
+                Welcome, {user.name || "User"}
+              </h1>
 
             <p className="mt-2 text-slate-600">{user.email}</p>
 
             <p className="mt-1 text-sm text-slate-500">
               Account role: {user.role}
             </p>
+            </div>
           </div>
 
           {user.role === "ADMIN" && (
@@ -139,17 +157,28 @@ async function ProtectedDashboard({
             </a>
           )}
 
-          <form
-            action={`/api/auth/logout?next=${encodeURIComponent(loginPath)}`}
-            method="POST"
-          >
-            <button
-              type="submit"
-              className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white hover:bg-red-700"
+          {showMobileSettingsLink ? (
+            <a
+              href="/app/profile/settings"
+              aria-label="Profile settings"
+              title="Profile settings"
+              className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100"
             >
-              Logout
-            </button>
-          </form>
+              <Settings size={23} />
+            </a>
+          ) : (
+            <form
+              action={`/api/auth/logout?next=${encodeURIComponent(loginPath)}`}
+              method="POST"
+            >
+              <button
+                type="submit"
+                className="rounded-xl bg-red-600 px-5 py-2.5 font-semibold text-white hover:bg-red-700"
+              >
+                Logout
+              </button>
+            </form>
+          )}
         </div>
 
         {user.role === "STUDENT" && (
@@ -296,7 +325,7 @@ async function ProtectedDashboard({
             </div>
 
             <span className="font-semibold text-blue-700">
-              Manage →
+              Manage ?
             </span>
           </a>
         </section>
@@ -336,9 +365,11 @@ async function ProtectedDashboard({
 export default function DashboardPage({
   loginPath = "/login",
   showLoadingFallback = true,
+  showMobileSettingsLink = false,
 }: {
   loginPath?: string;
   showLoadingFallback?: boolean;
+  showMobileSettingsLink?: boolean;
 }) {
   return (
     <Suspense
@@ -358,7 +389,14 @@ export default function DashboardPage({
         )
       }
     >
-      <ProtectedDashboard loginPath={loginPath} />
+      <ProtectedDashboard loginPath={loginPath} showMobileSettingsLink={showMobileSettingsLink} />
     </Suspense>
   );
 }
+
+
+
+
+
+
+

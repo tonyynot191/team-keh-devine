@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -25,6 +25,8 @@ function AppBottomNavigationContent() {
   const [mounted, setMounted] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [userInitial, setUserInitial] = useState("S");
+  const [userImageUrl, setUserImageUrl] = useState<string | null>(null);
   const [guestHome, setGuestHome] = useState(false);
 
   const isAuthenticationPage =
@@ -76,16 +78,47 @@ function AppBottomNavigationContent() {
 
         if (!response.ok) {
           setAuthenticated(false);
+          setUserImageUrl(null);
           return;
         }
 
         const result = await response.json();
 
         if (active) {
-          setAuthenticated(Boolean(result.success && result.user));
+          const isLoggedIn = Boolean(result.success && result.user);
+
+          setAuthenticated(isLoggedIn);
+
+          if (isLoggedIn) {
+            const fullName =
+              typeof result.user?.name === "string"
+                ? result.user.name.trim()
+                : "";
+
+            const username =
+              typeof result.user?.username === "string"
+                ? result.user.username.trim()
+                : "";
+
+            const firstName = (fullName || username || "Student")
+              .split(/\s+/)[0];
+
+            setUserInitial(firstName.charAt(0).toUpperCase() || "S");
+
+            setUserImageUrl(
+              typeof result.user?.profileImageUrl === "string"
+                ? result.user.profileImageUrl
+                : null,
+            );
+          } else {
+            setUserImageUrl(null);
+          }
         }
       } catch {
-        if (active) setAuthenticated(false);
+        if (active) {
+          setAuthenticated(false);
+          setUserImageUrl(null);
+        }
       } finally {
         if (active) setChecked(true);
       }
@@ -110,7 +143,10 @@ function AppBottomNavigationContent() {
   }
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-lg">
+    <nav
+      data-app-bottom-nav="true"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-lg"
+    >
       <div className="mx-auto grid max-w-xl grid-cols-5">
         {items.map((item) => {
           const Icon = item.icon;
@@ -131,7 +167,34 @@ function AppBottomNavigationContent() {
                   : "text-gray-500 hover:text-blue-800"
               }`}
             >
-              <Icon size={21} strokeWidth={active ? 2.5 : 1.8} />
+              {item.label === "Profile" ? (
+                <span
+                  aria-label="Profile avatar"
+                  className="flex h-[21px] w-[21px] min-h-[21px] min-w-[21px] shrink-0 aspect-square box-border items-center justify-center overflow-hidden rounded-full border border-current text-[11px] font-bold leading-none"
+                >
+                  {userImageUrl ? (
+                    <img
+                      src={userImageUrl}
+                      alt=""
+                      className="rounded-full object-cover"
+                      style={{
+                        width: "21px",
+                        height: "21px",
+                        minWidth: "21px",
+                        maxWidth: "21px",
+                        minHeight: "21px",
+                        maxHeight: "21px",
+                        display: "block",
+                      }}
+                    />
+                  ) : (
+                    userInitial
+                  )}
+                </span>
+              ) : Icon ? (
+                <Icon size={21} strokeWidth={active ? 2.5 : 1.8} />
+              ) : null}
+
               <span>{item.label}</span>
             </Link>
           );

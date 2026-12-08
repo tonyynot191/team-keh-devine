@@ -133,6 +133,7 @@ export async function POST(request: Request) {
       description: description || null,
       status: "DRAFT",
       ownerId: user.id,
+      updatedAt: new Date(),
     });
 
     // Notify active administrators about the newly created website project.

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { db } from "@/src/prisma/db";
@@ -60,12 +60,14 @@ async function AccommodationContent() {
     const records = await db.orm.public.Accommodation.all();
 
     properties = records
-      .filter((item) => item.status === "PUBLISHED")
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() -
-          new Date(a.createdAt).getTime()
-      );
+  .map((item) => ({ ...item, type: item._type }))
+  .map((item) => ({ ...item, type: item._type }))
+  .filter((item) => item.status === "PUBLISHED")
+  .sort(
+    (a, b) =>
+      new Date(b.createdAt).getTime() -
+      new Date(a.createdAt).getTime()
+  );
   } catch (error) {
     console.error("Accommodation page retrieval error:", error);
   }
