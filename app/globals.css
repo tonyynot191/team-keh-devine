@@ -437,3 +437,129 @@ body {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* =========================================
+   TEAM KEH & DEVINE - WEBSITE SKELETON LOADING
+   Excludes the separate /app mobile experience.
+========================================= */
+
+.website-loading-screen {
+  min-height: 100vh;
+  width: 100%;
+  background: #f8fafc;
+  padding: 16px 14px 40px;
+}
+
+.website-loading-inner {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.website-loading-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+  margin-bottom: 36px;
+}
+
+.website-skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #edf1f7;
+  border-radius: 12px;
+}
+
+.website-skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 25%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 255, 255, 0.18) 75%,
+    transparent 100%
+  );
+  animation: websiteSkeletonShimmer 1.65s ease-in-out infinite;
+  will-change: transform;
+}
+
+.website-skeleton-title {
+  width: min(384px, 70%);
+  height: 54px;
+  border-radius: 13px;
+}
+
+.website-skeleton-subtitle {
+  width: min(288px, 55%);
+  height: 24px;
+  border-radius: 7px;
+}
+
+.website-loading-content {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 34px;
+}
+
+.website-skeleton-panel {
+  width: 100%;
+  border: 1px solid rgba(226, 232, 240, 0.38);
+  border-radius: 27px;
+  background-color: #fbfcfe;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.045);
+}
+
+.website-skeleton-panel-large {
+  min-height: 290px;
+}
+
+.website-skeleton-panel-small {
+  min-height: 240px;
+}
+
+@keyframes websiteSkeletonShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (min-width: 768px) {
+  .website-loading-screen {
+    padding: 16px 14px 48px;
+  }
+
+  .website-loading-heading {
+    gap: 35px;
+    margin-bottom: 36px;
+  }
+
+  .website-loading-content {
+    gap: 34px;
+  }
+
+  .website-skeleton-panel-large {
+    min-height: 290px;
+  }
+
+  .website-skeleton-panel-small {
+    min-height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .website-skeleton-shimmer::after {
+    animation: none;
+    transform: none;
+    opacity: 0;
+  }
+}

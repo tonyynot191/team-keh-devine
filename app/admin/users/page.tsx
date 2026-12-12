@@ -1,3 +1,6 @@
+
+import { connection } from "next/server";
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -5,6 +8,8 @@ import { requireRole } from "@/lib/auth/permissions";
 import UsersClient from "./UsersClient";
 
 async function UsersContent() {
+  await connection();
+
   const access = await requireRole(["ADMIN"]);
 
   if (!access.authorized) {
@@ -45,13 +50,7 @@ async function UsersContent() {
 
 export default function AdminUsersPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-100 p-8">
-          <p className="text-sm text-slate-600">Loading user management...</p>
-        </main>
-      }
-    >
+    <Suspense fallback={<WebsiteLoadingSkeleton />}>
       <UsersContent />
     </Suspense>
   );

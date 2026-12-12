@@ -1,3 +1,4 @@
+﻿
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
@@ -63,6 +64,8 @@ function AppBottomNavigationContent() {
     return () => observer.disconnect();
   }, [pathname]);
 
+  // Verify authentication on route changes without hiding
+  // the navigation while the request is running.
   useEffect(() => {
     if (!mounted) return;
 
@@ -72,6 +75,9 @@ function AppBottomNavigationContent() {
       try {
         const response = await fetch("/api/auth/me", {
           cache: "no-store",
+          headers: {
+            "X-Team-Keh-Client": "app",
+          },
         });
 
         if (!active) return;
@@ -84,35 +90,35 @@ function AppBottomNavigationContent() {
 
         const result = await response.json();
 
-        if (active) {
-          const isLoggedIn = Boolean(result.success && result.user);
+        if (!active) return;
 
-          setAuthenticated(isLoggedIn);
+        const isLoggedIn = Boolean(result.success && result.user);
 
-          if (isLoggedIn) {
-            const fullName =
-              typeof result.user?.name === "string"
-                ? result.user.name.trim()
-                : "";
+        setAuthenticated(isLoggedIn);
 
-            const username =
-              typeof result.user?.username === "string"
-                ? result.user.username.trim()
-                : "";
+        if (isLoggedIn) {
+          const fullName =
+            typeof result.user?.name === "string"
+              ? result.user.name.trim()
+              : "";
 
-            const firstName = (fullName || username || "Student")
-              .split(/\s+/)[0];
+          const username =
+            typeof result.user?.username === "string"
+              ? result.user.username.trim()
+              : "";
 
-            setUserInitial(firstName.charAt(0).toUpperCase() || "S");
+          const firstName = (fullName || username || "Student")
+            .split(/\s+/)[0];
 
-            setUserImageUrl(
-              typeof result.user?.profileImageUrl === "string"
-                ? result.user.profileImageUrl
-                : null,
-            );
-          } else {
-            setUserImageUrl(null);
-          }
+          setUserInitial(firstName.charAt(0).toUpperCase() || "S");
+
+          setUserImageUrl(
+            typeof result.user?.profileImageUrl === "string"
+              ? result.user.profileImageUrl
+              : null,
+          );
+        } else {
+          setUserImageUrl(null);
         }
       } catch {
         if (active) {
@@ -129,7 +135,7 @@ function AppBottomNavigationContent() {
     return () => {
       active = false;
     };
-  }, [mounted, isAuthenticationPage]);
+  }, [mounted, pathname]);
 
   if (
     !mounted ||
@@ -191,9 +197,9 @@ function AppBottomNavigationContent() {
                     userInitial
                   )}
                 </span>
-              ) : Icon ? (
+              ) : (
                 <Icon size={21} strokeWidth={active ? 2.5 : 1.8} />
-              ) : null}
+              )}
 
               <span>{item.label}</span>
             </Link>

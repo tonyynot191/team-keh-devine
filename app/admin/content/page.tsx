@@ -1,3 +1,4 @@
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/permissions";
@@ -16,13 +17,7 @@ async function ContentPageAccess() {
 export default function AdminContentPage() {
   return (
     <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-100 p-8">
-          <p className="text-sm text-slate-600">
-            Loading Content Management...
-          </p>
-        </main>
-      }
+      fallback={<WebsiteLoadingSkeleton />}
     >
       <ContentPageAccess />
     </Suspense>

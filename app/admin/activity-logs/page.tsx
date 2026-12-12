@@ -1,4 +1,5 @@
-﻿import { Suspense } from "react";
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { requireRole } from "@/lib/auth/permissions";
@@ -19,11 +20,7 @@ async function ActivityLogsContent() {
 export default function ActivityLogsPage() {
   return (
     <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-50 p-6">
-          <p className="text-sm text-slate-600">Loading activity logs...</p>
-        </main>
-      }
+      fallback={<WebsiteLoadingSkeleton />}
     >
       <ActivityLogsContent />
     </Suspense>

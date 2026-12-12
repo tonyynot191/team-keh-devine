@@ -11,7 +11,7 @@ export const instant = false;
 export default async function MobileAppHomePage() {
   await connection();
 
-  const session = await verifySession();
+  const session = await verifySession("APP");
 
   if (!session) {
     return <MobileAppHomeClient initialUser={null} />;

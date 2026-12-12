@@ -1,7 +1,7 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { db } from "@/src/prisma/db";
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
@@ -65,7 +65,10 @@ function uploadProfileImage(
 }
 
 export async function POST(request: NextRequest) {
-  const user = await getAuthenticatedUser();
+  const isAppRequest = request.headers.get("x-team-keh-client") === "app";
+  const user = isAppRequest
+    ? await getAuthenticatedAppUser()
+    : await getAuthenticatedUser();
 
   if (!user) {
     return json({ success: false, message: "Please sign in to continue." }, 401);
@@ -138,8 +141,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function DELETE() {
-  const user = await getAuthenticatedUser();
+export async function DELETE(request: NextRequest) {
+  const isAppRequest = request.headers.get("x-team-keh-client") === "app";
+  const user = isAppRequest
+    ? await getAuthenticatedAppUser()
+    : await getAuthenticatedUser();
 
   if (!user) {
     return json({ success: false, message: "Please sign in to continue." }, 401);

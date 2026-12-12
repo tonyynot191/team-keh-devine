@@ -11,7 +11,7 @@ function safeNextPath(value: string | null) {
     value.startsWith("//") ||
     value.includes("\\")
   ) {
-    return "/app/profile";
+    return "/app";
   }
 
   try {
@@ -27,12 +27,12 @@ function safeNextPath(value: string | null) {
         !destination.pathname.startsWith("/app/")
       )
     ) {
-      return "/app/profile";
+      return "/app";
     }
 
     return `${destination.pathname}${destination.search}${destination.hash}`;
   } catch {
-    return "/app/profile";
+    return "/app";
   }
 }
 
@@ -49,7 +49,7 @@ export default function RegisterPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [settingsLoading, setSettingsLoading] = useState(true);
-  const [nextPath, setNextPath] = useState("/app/profile");
+  const [nextPath, setNextPath] = useState("/app");
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -141,6 +141,7 @@ export default function RegisterPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Team-Keh-Client": "app",
         },
         body: JSON.stringify(form),
       });
@@ -176,6 +177,9 @@ export default function RegisterPage() {
 
       const response = await fetch("/api/profile/image", {
         method: "POST",
+        headers: {
+          "X-Team-Keh-Client": "app",
+        },
         body: imageData,
       });
 
@@ -195,7 +199,7 @@ export default function RegisterPage() {
   }
 
   const loginHref =
-    nextPath === "/app/profile"
+    nextPath === "/app"
       ? "/app/login"
       : `/app/login?next=${encodeURIComponent(nextPath)}`;
 

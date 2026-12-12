@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -108,12 +109,11 @@ async function EventDetails({
     <main className="min-h-screen bg-gray-50">
       <section className="bg-gradient-to-r from-blue-950 to-blue-800 px-6 py-16 text-white">
         <div className="mx-auto max-w-6xl">
-          <Link
-            href={basePath}
-            className="text-sm font-medium text-blue-200 hover:text-white"
-          >
-            Back to Events
-          </Link>
+          {basePath !== "/app/events" && (
+            <Link href={basePath} className="text-sm font-medium text-blue-200 hover:text-white">
+              Back to Events
+            </Link>
+          )}
 
           <div className="mt-8">
             <span className="inline-flex max-w-full break-words rounded-full bg-blue-700 px-3 py-1 text-sm font-medium text-blue-100">
@@ -353,18 +353,13 @@ export default function EventDetailsPage({
 }) {
   return (
     <Suspense
-      fallback={
-        <main className="min-h-screen bg-gray-50 px-6 py-20">
-          <div className="mx-auto max-w-6xl rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600">
-            Loading event details...
-          </div>
-        </main>
-      }
+      fallback={<WebsiteLoadingSkeleton />}
     >
       <EventDetails params={params} basePath={basePath} />
     </Suspense>
   );
 }
+
 
 
 

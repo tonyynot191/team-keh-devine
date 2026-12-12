@@ -8,6 +8,7 @@ export default function MobileProfilePage() {
         loginPath="/app/login"
         showLoadingFallback={false}
         showMobileSettingsLink
+        sessionPlatform="APP"
       />
     </AppRouteLinkAdapter>
   );

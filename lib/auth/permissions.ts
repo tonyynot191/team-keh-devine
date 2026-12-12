@@ -1,4 +1,4 @@
-
+﻿
 import { db } from "@/src/prisma/db";
 import { verifySession } from "@/lib/auth/session";
 
@@ -21,6 +21,20 @@ export async function getAuthenticatedUser() {
   if (!user || !user.isActive) {
     return null;
   }
+
+  return user;
+}
+
+export async function getAuthenticatedAppUser() {
+  const session = await verifySession("APP");
+
+  if (!session) return null;
+
+  const user = await db.orm.public.User
+    .where({ id: session.userId })
+    .first();
+
+  if (!user || !user.isActive) return null;
 
   return user;
 }

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -81,9 +81,7 @@ export default function AppAccommodationPage() {
     <main className="min-h-screen bg-slate-50 pb-28">
       <header className="bg-linear-to-br from-slate-950 via-blue-950 to-blue-900 px-5 py-8 text-white">
         <div className="mx-auto max-w-xl">
-          <Link href="/app/services" className="text-sm font-semibold text-blue-200">
-            ← Student Services
-          </Link>
+
           <p className="mt-5 text-xs font-bold uppercase tracking-widest text-blue-200">
             TEAM KEH & DEVINE
           </p>

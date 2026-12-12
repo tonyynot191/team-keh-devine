@@ -1,4 +1,4 @@
-import { db } from "@/src/prisma/db";
+﻿import { db } from "@/src/prisma/db";
 import { createSession } from "@/lib/auth/session";
 import {
   getLoginRateLimit,
@@ -13,6 +13,7 @@ const noStoreHeaders = {
 
 export async function POST(request: Request) {
   try {
+    const platform = request.headers.get("x-team-keh-client") === "app" ? "APP" : "WEB";
     const body = await request.json();
 
     const email = String(body.email ?? "").trim().toLowerCase();
@@ -87,7 +88,7 @@ export async function POST(request: Request) {
     // Clear failed attempts after successful authentication.
     await clearLoginAttempts(email);
 
-    await createSession(user.id);
+    await createSession(user.id, platform);
 
     return Response.json(
       {

@@ -1,3 +1,4 @@
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -27,13 +28,15 @@ function formatDate(value: Date | string) {
 async function ProtectedDashboard({
   loginPath = "/login",
   showMobileSettingsLink = false,
+  sessionPlatform = "WEB",
 }: {
   loginPath?: string;
   showMobileSettingsLink?: boolean;
+  sessionPlatform?: "WEB" | "APP";
 }) {
   await connection();
 
-  const session = await verifySession();
+  const session = await verifySession(sessionPlatform);
 
   if (!session) redirect(loginPath);
 
@@ -366,30 +369,22 @@ export default function DashboardPage({
   loginPath = "/login",
   showLoadingFallback = true,
   showMobileSettingsLink = false,
+  sessionPlatform = "WEB",
 }: {
   loginPath?: string;
   showLoadingFallback?: boolean;
   showMobileSettingsLink?: boolean;
+  sessionPlatform?: "WEB" | "APP";
 }) {
   return (
     <Suspense
-      fallback={
-        showLoadingFallback ? (
-          <p className="p-6">Loading dashboard...</p>
-        ) : (
-          <main className="min-h-screen bg-slate-50 p-6 pb-24">
-            <div className="mx-auto max-w-5xl animate-pulse space-y-6">
-              <div className="h-9 w-64 rounded-lg bg-slate-200" />
-              <div className="h-4 w-48 rounded bg-slate-200" />
-              <div className="h-48 rounded-2xl bg-white shadow-sm" />
-              <div className="h-40 rounded-2xl bg-white shadow-sm" />
-              <div className="h-48 rounded-2xl bg-white shadow-sm" />
-            </div>
-          </main>
-        )
-      }
+      fallback={<WebsiteLoadingSkeleton />}
     >
-      <ProtectedDashboard loginPath={loginPath} showMobileSettingsLink={showMobileSettingsLink} />
+      <ProtectedDashboard
+  loginPath={loginPath}
+  showMobileSettingsLink={showMobileSettingsLink}
+  sessionPlatform={sessionPlatform}
+/>
     </Suspense>
   );
 }

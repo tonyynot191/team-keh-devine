@@ -43,3 +43,26 @@ node_modules/
 dist/
 .env
 .neon
+
+# Private Firebase Admin credentials
+/private/
+*firebase-service-account*.json
+
+# Local backups and temporary development artifacts
+*.backup*
+*.before-*
+/backups/
+/audit-report.json
+/build-error.txt
+/contract-connection-test.prisma
+/create-notification-infrastructure.cjs
+/create-notification-table.cjs
+/create-user-session-table.cjs
+/fix-notification-timestamps.cjs
+/inspect-notification-dates.cjs
+/migrate-notification-device-fid.cjs
+/step1-mobile-dashboard.ps1
+/src/prisma/*.backup*
+
+# Prisma contract backups
+src/prisma/*.notifications-backup

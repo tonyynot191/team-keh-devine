@@ -5,9 +5,12 @@ import { verifySession } from "@/lib/auth/session";
 import { db } from "@/src/prisma/db";
 import NotificationPreferences from "./NotificationPreferences";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import NotificationDeviceManager from "./NotificationDeviceManager";
 
 async function NotificationPreferencesContent() {
+  await connection();
+
   const session = await verifySession();
 
   if (!session) {

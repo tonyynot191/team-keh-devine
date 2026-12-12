@@ -1,17 +1,14 @@
-import { deleteSession } from "@/lib/auth/session";
+﻿import { deleteSession } from "@/lib/auth/session";
 
 export async function POST(request: Request) {
   try {
-    await deleteSession();
-
     const requestUrl = new URL(request.url);
     const requestedDestination = requestUrl.searchParams.get("next");
+    const isAppLogout = requestedDestination === "/app/login";
 
-    // Only allow the two intended login destinations.
-    const destination =
-      requestedDestination === "/app/login"
-        ? "/app/login"
-        : "/login";
+    await deleteSession(isAppLogout ? "APP" : "WEB");
+
+    const destination = isAppLogout ? "/app/login" : "/login";
 
     return new Response(null, {
       status: 303,

@@ -1,4 +1,4 @@
-
+﻿
 import "server-only";
 
 import { db } from "@/src/prisma/db";
@@ -23,13 +23,12 @@ type PushDeliveryResult = {
 type DeliveryRecord = {
   id: number;
   deviceId: number;
-  token: string | null;
-  fid: string | null;
+  token: string;
 };
 
 const BATCH_SIZE = 500;
 
-function isInvalidTokenError(code?: string): boolean {
+function isInvalidDeviceError(code?: string): boolean {
   return (
     code === "messaging/invalid-registration-token" ||
     code === "messaging/registration-token-not-registered"
@@ -102,13 +101,12 @@ export async function sendPushNotification(
 
     const deliveries: DeliveryRecord[] = [];
 
-    // Create an individual delivery record for each device.
     for (const device of devices) {
       try {
         const delivery =
           await db.orm.public.NotificationDelivery.create({
             notificationId: input.notificationId,
-        updatedAt: new Date(),
+            updatedAt: new Date(),
             deviceId: device.id,
             channel: "PUSH",
             provider: "FIREBASE",
@@ -120,34 +118,38 @@ export async function sendPushNotification(
             error: null,
           });
 
-        const record: DeliveryRecord = {
-          id: delivery.id,
-          deviceId: device.id,
-          token: device.token,
-          fid: device.fid,
-        };
+        const token =
+          typeof device.token === "string"
+            ? device.token.trim()
+            : "";
 
-        if (!record.fid && !record.token) {
+        // Firebase Installation IDs are not FCM registration tokens.
+        if (
+          !token ||
+          token.length < 20 ||
+          token.length > 4096
+        ) {
           await updateDelivery(delivery.id, {
             status: "SKIPPED",
             attempts: 0,
             lastAttemptAt: null,
             deliveredAt: null,
             failedAt: null,
-            error: "Device has no valid Firebase registration identifier.",
+            error:
+              "This device has no valid FCM registration token. Re-register it for push notifications.",
           });
 
           result.skipped += 1;
           continue;
         }
 
-        deliveries.push(record);
+        deliveries.push({
+          id: delivery.id,
+          deviceId: device.id,
+          token,
+        });
       } catch (error) {
-        console.error(
-          `Unable to create push delivery record for device ${device.id}:`,
-          error
-        );
-
+        console.error("Firebase device processing failed:", error);
         result.failed += 1;
       }
     }
@@ -182,146 +184,123 @@ export async function sendPushNotification(
       return result;
     }
 
-    const fidDeliveries = deliveries.filter(
-      (delivery) => Boolean(delivery.fid)
-    );
-
-    const tokenDeliveries = deliveries.filter(
-      (delivery) => !delivery.fid && Boolean(delivery.token)
-    );
-
-    const notification = {
-      title: input.title,
-      body: input.message,
-    };
-
-    const data = {
+        const data = {
       notificationId: String(input.notificationId),
       type: input.type,
-      link: input.link ?? "",
+      title: input.title,
+      message: input.message,
+      link: input.link ?? "/dashboard/notifications",
     };
 
-    // Process FID registrations and legacy tokens separately.
-    const deliveryGroups = [
-      { deliveries: fidDeliveries, method: "FID" as const },
-      { deliveries: tokenDeliveries, method: "TOKEN" as const },
-    ];
+    // Send only FCM registration tokens.
+    for (
+      let index = 0;
+      index < deliveries.length;
+      index += BATCH_SIZE
+    ) {
+      const batch = deliveries.slice(
+        index,
+        index + BATCH_SIZE
+      );
 
-    for (const group of deliveryGroups) {
-      const groupDeliveries = group.deliveries;
+      const attemptedAt = new Date();
 
-      for (
-        let index = 0;
-        index < groupDeliveries.length;
-        index += BATCH_SIZE
-      ) {
-        const batch = groupDeliveries.slice(
-          index,
-          index + BATCH_SIZE
-        );
+      result.attempted += batch.length;
 
-        const attemptedAt = new Date();
+      try {
+        const response = await messaging.sendEachForMulticast({
+          tokens: batch.map((delivery) => delivery.token),
+          data,
+        });
 
-        result.attempted += batch.length;
+        for (
+          let i = 0;
+          i < response.responses.length;
+          i++
+        ) {
+          const deviceDelivery = batch[i];
+          const sendResponse = response.responses[i];
 
-        try {
-          const response =
-            group.method === "FID"
-              ? await messaging.sendEachForMulticast({
-                  fids: batch.map((delivery) => delivery.fid!),
-                  notification,
-                  data,
-                })
-              : await messaging.sendEachForMulticast({
-                  tokens: batch.map((delivery) => delivery.token!),
-                  notification,
-                  data,
-                });
-
-          for (
-            let i = 0;
-            i < response.responses.length;
-            i++
-          ) {
-            const deviceDelivery = batch[i];
-            const sendResponse = response.responses[i];
-
-            if (sendResponse.success) {
-              await updateDelivery(deviceDelivery.id, {
-                status: "ACCEPTED",
-                attempts: 1,
-                lastAttemptAt: attemptedAt,
-                deliveredAt: null,
-                failedAt: null,
-                providerMessageId:
-                  sendResponse.messageId ?? null,
-                error: null,
-              });
-
-              result.accepted += 1;
-              continue;
-            }
-
-            const errorCode = sendResponse.error?.code;
-            const errorMessage = safeErrorMessage(
-              sendResponse.error?.message
-            );
-
+          if (sendResponse.success) {
             await updateDelivery(deviceDelivery.id, {
-              status: "FAILED",
+              status: "ACCEPTED",
               attempts: 1,
               lastAttemptAt: attemptedAt,
               deliveredAt: null,
-              failedAt: attemptedAt,
-              error: errorMessage,
+              failedAt: null,
+              providerMessageId: sendResponse.messageId ?? null,
+              error: null,
             });
 
-            result.failed += 1;
-
-            // Only deactivate legacy tokens for confirmed
-            // invalid-token errors. FID error handling is
-            // intentionally kept separate.
-            if (
-              group.method === "TOKEN" &&
-              isInvalidTokenError(errorCode)
-            ) {
-              try {
-                await db.orm.public.NotificationDevice
-                  .where({
-                    id: deviceDelivery.deviceId,
-                    userId: input.userId,
-                  })
-                  .update({
-                    isActive: false,
-                  });
-              } catch (error) {
-                console.error(
-                  "Unable to deactivate invalid push device:",
-                  error
-                );
-              }
-            }
+            result.accepted += 1;
+            continue;
           }
-        } catch (error) {
-          console.error(
-            `Firebase ${group.method} push batch failed:`,
-            error
+
+          const errorCode = sendResponse.error?.code;
+          const errorMessage = safeErrorMessage(
+            sendResponse.error?.message
           );
 
-          const failedAt = new Date();
+          console.error("Firebase individual push diagnostic:", {
+            identifierType: "TOKEN",
+            errorCode: errorCode ?? "UNKNOWN",
+            errorMessage,
+          });
 
-          for (const delivery of batch) {
-            await updateDelivery(delivery.id, {
-              status: "FAILED",
-              attempts: 1,
-              lastAttemptAt: attemptedAt,
-              deliveredAt: null,
-              failedAt,
-              error: "Firebase push request failed.",
-            });
+          await updateDelivery(deviceDelivery.id, {
+            status: "FAILED",
+            attempts: 1,
+            lastAttemptAt: attemptedAt,
+            deliveredAt: null,
+            failedAt: attemptedAt,
+            error: errorMessage,
+          });
 
-            result.failed += 1;
+          result.failed += 1;
+
+          if (isInvalidDeviceError(errorCode)) {
+            try {
+              await db.orm.public.NotificationDevice
+                .where({
+                  id: deviceDelivery.deviceId,
+                  userId: input.userId,
+                })
+                .update({
+                  isActive: false,
+                });
+            } catch (error) {
+              console.error(
+                "Unable to deactivate invalid push device:",
+                error
+              );
+            }
           }
+        }
+      } catch (error) {
+        const firebaseError = error as {
+          code?: string;
+          message?: string;
+        };
+
+        console.error("Firebase push batch diagnostic:", {
+          identifierType: "TOKEN",
+          errorCode: firebaseError?.code ?? "UNKNOWN",
+          errorMessage: safeErrorMessage(firebaseError?.message),
+        });
+
+        const failedAt = new Date();
+
+        for (const delivery of batch) {
+          await updateDelivery(delivery.id, {
+            status: "FAILED",
+            attempts: 1,
+            lastAttemptAt: attemptedAt,
+            deliveredAt: null,
+            failedAt,
+            error: "Firebase push request failed.",
+          });
+
+          result.failed += 1;
         }
       }
     }
@@ -332,3 +311,4 @@ export async function sendPushNotification(
     return result;
   }
 }
+

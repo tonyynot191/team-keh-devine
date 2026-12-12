@@ -112,13 +112,21 @@ export async function POST(request: Request) {
       );
     }
 
-    // A registration must contain either an FID or a legacy token.
-    if ((!fid && !token) || (fid && token)) {
+    // An FCM registration token is required for push delivery.
+    if (!token) {
       return Response.json(
-        {
-          success: false,
-          message: "Provide either a Firebase FID or a legacy device token.",
-        },
+        { success: false, message: "An FCM registration token is required." },
+        { status: 400, headers }
+      );
+    }
+
+    if (
+      token.length < 20 ||
+      token.length > 4096 ||
+      /[\u0000-\u001F\u007F]/.test(token)
+    ) {
+      return Response.json(
+        { success: false, message: "Invalid FCM registration token." },
         { status: 400, headers }
       );
     }
@@ -126,26 +134,13 @@ export async function POST(request: Request) {
     if (
       fid &&
       (
+        fid.length < 10 ||
         fid.length > 256 ||
-        /[\u0000-\u001F\u007F]/.test(fid)
+        !/^[A-Za-z0-9_-]+$/.test(fid)
       )
     ) {
       return Response.json(
-        { success: false, message: "Invalid Firebase Installation ID." },
-        { status: 400, headers }
-      );
-    }
-
-    if (
-      token &&
-      (
-        token.length < 20 ||
-        token.length > 4096 ||
-        /[\u0000-\u001F\u007F]/.test(token)
-      )
-    ) {
-      return Response.json(
-        { success: false, message: "Invalid device token." },
+        { success: false, message: "Invalid Firebase installation ID." },
         { status: 400, headers }
       );
     }
@@ -163,15 +158,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const existing = fid
+    // Look up both identifiers independently.
+    const tokenDevice = await db.orm.public.NotificationDevice
+      .where({ token })
+      .first();
+
+    const fidDevice = fid
       ? await db.orm.public.NotificationDevice
           .where({ fid })
           .first()
-      : await db.orm.public.NotificationDevice
-          .where({ token })
-          .first();
+      : null;
 
-    if (existing && existing.userId !== user.id) {
+    // Prevent identifiers from being claimed by another account.
+    if (
+      (tokenDevice && tokenDevice.userId !== user.id) ||
+      (fidDevice && fidDevice.userId !== user.id)
+    ) {
       return Response.json(
         {
           success: false,
@@ -182,6 +184,23 @@ export async function POST(request: Request) {
       );
     }
 
+    // Do not silently merge two separate device records.
+    if (
+      tokenDevice &&
+      fidDevice &&
+      tokenDevice.id !== fidDevice.id
+    ) {
+      return Response.json(
+        {
+          success: false,
+          message:
+            "The FCM token and installation ID belong to different device records. Please contact the administrator.",
+        },
+        { status: 409, headers }
+      );
+    }
+
+    const existing = tokenDevice ?? fidDevice;
     const now = new Date();
 
     if (existing) {
@@ -192,6 +211,8 @@ export async function POST(request: Request) {
         })
         .update({
           platform,
+          token,
+          ...(fid ? { fid } : {}),
           deviceName,
           isActive: true,
           lastSeenAt: now,
@@ -200,7 +221,7 @@ export async function POST(request: Request) {
       await db.orm.public.NotificationDevice.create({
         userId: user.id,
         platform,
-        token: fid ? null : token,
+        token,
         fid: fid || null,
         deviceName,
         isActive: true,
@@ -208,21 +229,9 @@ export async function POST(request: Request) {
       });
     }
 
-    const registered = await db.orm.public.NotificationDevice
-      .where({
-        id: existing?.id ?? 0,
-        userId: user.id,
-      })
+    const finalDevice = await db.orm.public.NotificationDevice
+      .where({ token, userId: user.id })
       .first();
-
-    const finalDevice = registered ??
-      await db.orm.public.NotificationDevice
-        .where(
-          fid
-            ? { fid, userId: user.id }
-            : { token, userId: user.id }
-        )
-        .first();
 
     if (!finalDevice) {
       throw new Error("Registered device could not be retrieved.");

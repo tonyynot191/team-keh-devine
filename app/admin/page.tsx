@@ -1,4 +1,5 @@
-﻿import { Suspense } from "react";
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/src/prisma/db";
@@ -212,6 +213,7 @@ async function AdminContent() {
               ["Website Management", "Review and manage website projects."],
               ["Content Management", "Manage announcements, events and pages."],
               ["Accommodation Management", "Create and manage student accommodation listings."],
+              ["Business Ads Management", "Create, approve and publish business advertisements."],
               ["Attendee Management", "Review registrations and verify event tickets."],
               ["Platform Settings", "Configure platform-wide settings."],
               ["Activity Logs", "Review important administrative activity."],
@@ -249,6 +251,13 @@ async function AdminContent() {
     className="mt-4 inline-flex rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
   >
     Open Accommodation Management
+  </Link>
+  ) : title === "Business Ads Management" ? (
+  <Link
+    href="/admin/business-ads"
+    className="mt-4 inline-flex rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+  >
+    Open Business Ads Management
   </Link>
 ) : title === "Attendee Management" ? (
   <Link
@@ -288,13 +297,7 @@ async function AdminContent() {
 export default function AdminPage() {
   return (
     <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-100 p-8">
-          <p className="text-sm text-slate-600">
-            Loading administration...
-          </p>
-        </main>
-      }
+      fallback={<WebsiteLoadingSkeleton />}
     >
       <AdminContent />
     </Suspense>

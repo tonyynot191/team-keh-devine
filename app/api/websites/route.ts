@@ -1,7 +1,8 @@
-
+﻿
 import { db } from "@/src/prisma/db";
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
 import { notifyAdministrators } from "@/lib/notifications";
+import { isWebsiteStudioEnabled } from "@/lib/website-studio/availability";
 
 const headers = { "Cache-Control": "no-store, private" };
 
@@ -27,6 +28,12 @@ export async function GET() {
       );
     }
 
+    if (!(await isWebsiteStudioEnabled())) {
+      return Response.json(
+        { success: false, message: "Website Studio is temporarily unavailable." },
+        { status: 503, headers }
+      );
+    }
     const websites = await db.orm.public.Website
       .where({ ownerId: user.id })
       .all();
@@ -56,6 +63,12 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!(await isWebsiteStudioEnabled())) {
+      return Response.json(
+        { success: false, message: "Website Studio is temporarily unavailable." },
+        { status: 503, headers }
+      );
+    }
     let body: unknown;
 
     try {
@@ -168,3 +181,4 @@ export async function POST(request: Request) {
     );
   }
 }
+

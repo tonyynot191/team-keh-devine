@@ -1,7 +1,7 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/src/prisma/db";
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 import { getSecuritySettings } from "@/lib/auth/security-settings";
 
 const headers = {
@@ -10,7 +10,10 @@ const headers = {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getAuthenticatedUser();
+    const isAppRequest = request.headers.get("x-team-keh-client") === "app";
+    const user = isAppRequest
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
     if (!user) {
       return NextResponse.json(

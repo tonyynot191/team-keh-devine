@@ -1,7 +1,10 @@
-﻿import { Suspense } from "react";
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { isWebsiteStudioEnabled } from "@/lib/website-studio/availability";
+import StudioUnavailable from "./StudioUnavailable";
 import StudioClient from "./StudioClient";
 
 async function ProtectedStudio() {
@@ -13,12 +16,18 @@ async function ProtectedStudio() {
     redirect("/login");
   }
 
+  const enabled = await isWebsiteStudioEnabled();
+
+  if (!enabled) {
+    return <StudioUnavailable />;
+  }
+
   return <StudioClient />;
 }
 
 export default function WebsiteStudioPage() {
   return (
-    <Suspense fallback={<p className="p-6">Loading Website Studio...</p>}>
+    <Suspense fallback={<WebsiteLoadingSkeleton />}>
       <ProtectedStudio />
     </Suspense>
   );

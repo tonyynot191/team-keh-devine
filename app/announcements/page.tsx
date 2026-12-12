@@ -1,3 +1,4 @@
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { db } from "@/src/prisma/db";
@@ -105,11 +106,7 @@ export default function AnnouncementsPage() {
           </div>
 
           <Suspense
-            fallback={
-              <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 text-center text-gray-600 sm:p-8">
-                Loading announcements...
-              </div>
-            }
+            fallback={<WebsiteLoadingSkeleton />}
           >
             <PublishedAnnouncements />
           </Suspense>

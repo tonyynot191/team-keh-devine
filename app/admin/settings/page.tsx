@@ -1,3 +1,4 @@
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -48,13 +49,7 @@ async function SettingsContent() {
 export default function AdminSettingsPage() {
   return (
     <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-100 p-8">
-          <p className="text-sm text-slate-600">
-            Loading platform settings...
-          </p>
-        </main>
-      }
+      fallback={<WebsiteLoadingSkeleton />}
     >
       <SettingsContent />
     </Suspense>

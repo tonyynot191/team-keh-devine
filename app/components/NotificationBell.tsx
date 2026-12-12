@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { Settings } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type NotificationItem = {
@@ -535,19 +536,43 @@ export default function NotificationBell({
               )}
             </div>
 
-            <div className="border-t border-slate-100 px-4 py-3 text-center">
-              <Link
-                href={appMode ? "/app/notifications/settings" : "/dashboard"}
-                onClick={() => setOpen(false)}
-                className="text-xs font-bold text-blue-700 hover:text-blue-900"
-              >
-                {appMode ? "Notifications settings" : "Go to dashboard"}
-              </Link>
-            </div>
+            <div className="border-t border-slate-100 px-4 py-3">
+  {appMode ? (
+    <div className="flex items-center justify-between">
+      <Link
+        href="/app/services#announcements"
+        onClick={() => setOpen(false)}
+        className="text-xs font-bold text-blue-700 hover:text-blue-900"
+      >
+        Announcements
+      </Link>
+      <Link
+        href="/app/notifications/settings"
+        onClick={() => setOpen(false)}
+        aria-label="Notification settings"
+        className="rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-blue-900"
+      >
+        <Settings size={18} />
+      </Link>
+    </div>
+  ) : (
+    <div className="text-center">
+      <Link
+        href="/dashboard"
+        onClick={() => setOpen(false)}
+        className="text-xs font-bold text-blue-700 hover:text-blue-900"
+      >
+        Go to dashboard
+      </Link>
+    </div>
+  )}
+</div>
           </section>
         </>
       )}
     </div>
   );
 }
+
+
 

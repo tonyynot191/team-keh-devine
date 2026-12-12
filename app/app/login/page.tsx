@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -12,7 +12,7 @@ function safeNextPath(value: string | null) {
     value.startsWith("//") ||
     value.includes("\\")
   ) {
-    return "/app/profile";
+    return "/app";
   }
 
   try {
@@ -28,12 +28,12 @@ function safeNextPath(value: string | null) {
         !destination.pathname.startsWith("/app/")
       )
     ) {
-      return "/app/profile";
+      return "/app";
     }
 
     return `${destination.pathname}${destination.search}${destination.hash}`;
   } catch {
-    return "/app/profile";
+    return "/app";
   }
 }
 
@@ -44,7 +44,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [nextPath, setNextPath] = useState("/app/profile");
+  const [nextPath, setNextPath] = useState("/app");
   const [showLoginForm, setShowLoginForm] = useState(false);
 
   useEffect(() => {
@@ -63,6 +63,7 @@ export default function LoginPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Team-Keh-Client": "app",
         },
         body: JSON.stringify({ email, password }),
       });
@@ -83,7 +84,7 @@ export default function LoginPage() {
   }
 
   const registerHref =
-    nextPath === "/app/profile"
+    nextPath === "/app"
       ? "/app/register"
       : `/app/register?next=${encodeURIComponent(nextPath)}`;
 

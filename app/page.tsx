@@ -1,3 +1,4 @@
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 
 import Link from "next/link";
 import { Suspense } from "react";
@@ -547,7 +548,7 @@ async function HomeContent() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<WebsiteLoadingSkeleton />}>
       <HomeContent />
     </Suspense>
   );

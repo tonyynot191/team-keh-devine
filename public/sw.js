@@ -1,5 +1,5 @@
 ﻿
-const CACHE_NAME = "team-keh-devine-static-v3";
+const CACHE_NAME = "team-keh-devine-static-v5";
 const OFFLINE_URL = "/offline.html";
 
 // Handle notification clicks before importing Firebase.
@@ -65,9 +65,15 @@ try {
   firebaseMessaging = firebase.messaging();
 
   firebaseMessaging.onBackgroundMessage((payload) => {
-    // Firebase automatically displays notification payloads.
-    // Avoid displaying a duplicate notification.
-    if (payload.notification) return;
+  console.log("FCM BACKGROUND MESSAGE RECEIVED:", {
+    notification: payload.notification,
+    data: payload.data,
+  });
+
+  if (payload.notification) {
+    console.log("Firebase notification payload received.");
+    return;
+  }
 
     const title = payload.data?.title || "Team Keh & Devine";
 
@@ -129,6 +135,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -149,7 +156,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navigation: use the network; show a generic offline page on failure.
+  // Navigation: use the network; show offline page on failure.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
@@ -173,9 +180,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache only Next.js static build assets and approved PWA icons.
-  const isNextStatic = url.pathname.startsWith("/_next/static/");
+  // Always fetch Next.js build assets from the network.
+  // Never serve stale JavaScript or CSS chunks.
+  if (url.pathname.startsWith("/_next/")) {
+    return;
+  }
 
+  // Cache only approved PWA icons.
   const isPwaIcon = [
     "/icon-192.png",
     "/icon-512.png",
@@ -183,14 +194,10 @@ self.addEventListener("fetch", (event) => {
     "/apple-touch-icon.png",
   ].includes(url.pathname);
 
-  if (!isNextStatic && !isPwaIcon) return;
+  if (!isPwaIcon) return;
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(request);
-
-      if (cached) return cached;
-
       const response = await fetch(request);
 
       if (response.ok && response.type === "basic") {

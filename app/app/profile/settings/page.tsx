@@ -31,6 +31,9 @@ export default function ProfileSettingsPage() {
       try {
         const response = await fetch("/api/auth/me", {
           cache: "no-store",
+          headers: {
+            "X-Team-Keh-Client": "app",
+          },
         });
         const result = await response.json();
 
@@ -84,6 +87,9 @@ export default function ProfileSettingsPage() {
 
       const response = await fetch("/api/profile/image", {
         method: "POST",
+        headers: {
+          "X-Team-Keh-Client": "app",
+        },
         body: formData,
       });
       const result = await response.json();
@@ -115,6 +121,9 @@ export default function ProfileSettingsPage() {
     try {
       const response = await fetch("/api/profile/image", {
         method: "DELETE",
+        headers: {
+          "X-Team-Keh-Client": "app",
+        },
       });
       const result = await response.json();
 
@@ -155,7 +164,7 @@ export default function ProfileSettingsPage() {
     try {
       const response = await fetch("/api/auth/change-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Team-Keh-Client": "app" },
         body: JSON.stringify({ currentPassword, newPassword }),
       });
       const result = await response.json();

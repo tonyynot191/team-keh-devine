@@ -1,5 +1,6 @@
-
+﻿
 "use client";
+import { useEffect, useRef, useState } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +11,6 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   GraduationCap,
-  Megaphone,
   ArrowRight,
   Sparkles,
 } from "lucide-react";
@@ -39,13 +39,6 @@ const services = [
     color: "bg-amber-100 text-amber-800",
   },
   {
-    title: "Business Ads",
-    description: "Discover student businesses and services",
-    href: "/app/services#business-ads",
-    icon: BriefcaseBusiness,
-    color: "bg-purple-100 text-purple-800",
-  },
-  {
     title: "Events & Tickets",
     description: "Find events and manage your tickets",
     href: "/app/events",
@@ -59,14 +52,135 @@ const services = [
     icon: GraduationCap,
     color: "bg-green-100 text-green-800",
   },
-  {
-    title: "Announcements",
-    description: "Read important student updates",
-    href: "/app/services#announcements",
-    icon: Megaphone,
-    color: "bg-orange-100 text-orange-800",
-  },
 ];
+
+
+function BusinessAdsCarousel() {
+  const [ads, setAds] = useState<any[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch("/api/business-ads", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.ads)) setAds(data.ads);
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") console.error(error);
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (ads.length < 2) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % ads.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [ads.length]);
+
+  useEffect(() => {
+    const container = carouselRef.current;
+    if (!container) return;
+    container.scrollTo({
+      left: container.clientWidth * activeIndex,
+      behavior: "smooth",
+    });
+  }, [activeIndex]);
+
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="text-lg font-black text-slate-950">Business spotlight</h2>
+        <p className="text-sm text-slate-500">Discover businesses serving students.</p>
+      </div>
+
+      {ads.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
+          <p className="font-bold text-slate-800">Business spotlight coming soon</p>
+          <p className="mt-1 text-sm text-slate-500">Check back for featured student businesses.</p>
+        </div>
+      ) : (
+        <>
+          <div
+            ref={carouselRef}
+            className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-3xl"
+            onScroll={(event) => {
+              const width = event.currentTarget.clientWidth;
+              if (width > 0) {
+                setActiveIndex(Math.round(event.currentTarget.scrollLeft / width));
+              }
+            }}
+          >
+            {ads.map((ad) => (
+              <article
+                key={ad.id}
+                className="relative min-w-full snap-center overflow-hidden rounded-3xl bg-slate-900 text-white"
+              >
+                <div
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{
+                    backgroundImage: ad.imageUrl
+                      ? 'url("' + ad.imageUrl + '")'
+                      : "linear-gradient(135deg, #10264A, #2563eb)",
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-transparent" />
+                <div className="relative flex min-h-64 flex-col justify-end p-6">
+                  {ad.category && (
+                    <span className="mb-2 w-fit rounded-full bg-white/20 px-3 py-1 text-xs font-bold">
+                      {ad.category}
+                    </span>
+                  )}
+                  <h3 className="text-2xl font-black">{ad.title}</h3>
+                  {ad.businessName && (
+                    <p className="mt-1 text-sm font-semibold text-blue-100">{ad.businessName}</p>
+                  )}
+                  {ad.description && (
+                    <p className="mt-2 line-clamp-2 text-sm text-white/90">{ad.description}</p>
+                  )}
+                  {ad.targetUrl && (
+                    <a
+                      href={ad.targetUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex w-fit items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-slate-950"
+                    >
+                      Discover business →
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {ads.length > 1 && (
+            <div className="flex justify-center gap-2">
+              {ads.map((ad, index) => (
+                <button
+                  key={ad.id}
+                  type="button"
+                  aria-label={`Show business ad ${index + 1}`}
+                  onClick={() => setActiveIndex(index)}
+                  className={`h-2 rounded-full ${
+                    activeIndex === index ? "w-6 bg-blue-900" : "w-2 bg-slate-300"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 export default function MobileAppHome({
   initialUser,
@@ -212,6 +326,7 @@ export default function MobileAppHome({
           </header>
 
           <div className="mx-auto -mt-1 max-w-xl space-y-8 px-5 pt-6">
+            <BusinessAdsCarousel />
             <section>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-bold text-slate-900">
@@ -249,7 +364,7 @@ export default function MobileAppHome({
 
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-blue-950">
                         Explore
-                        <ArrowRight size={13} />
+                        
                       </span>
                     </Link>
                   );
@@ -305,3 +420,5 @@ export default function MobileAppHome({
     </>
   );
 }
+
+

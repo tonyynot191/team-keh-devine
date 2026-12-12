@@ -1,4 +1,4 @@
-
+﻿
 import { db } from "@/src/prisma/db";
 import { createSession } from "@/lib/auth/session";
 import { getSecuritySettings } from "@/lib/auth/security-settings";
@@ -12,6 +12,7 @@ type UserManagementSettings = {
 
 export async function POST(request: Request) {
   try {
+    const platform = request.headers.get("x-team-keh-client") === "app" ? "APP" : "WEB";
     const body = await request.json();
         const savedSettings = await db.orm.public.PlatformSetting
       .where({ category: "USER_MANAGEMENT" })
@@ -152,7 +153,7 @@ export async function POST(request: Request) {
       updatedAt: new Date(),
     });
 
-    await createSession(user.id);
+    await createSession(user.id, platform);
 
     try {
       await createNotification({

@@ -1,8 +1,8 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getBrowserFcmFid } from "@/lib/push/firebase-client";
+import { registerBrowserForPush, listenForForegroundMessages } from "@/lib/push/firebase-client";
 
 type Preferences = {
   emailNotificationsEnabled: boolean;
@@ -50,7 +50,7 @@ const CHANNELS: {
     key: "pushNotificationsEnabled",
     title: "Push Notifications",
     description: "Receive alerts on supported browsers and mobile devices.",
-    availability: "Firebase Installation ID registration integrated",
+    availability: "Firebase installation ID registration integrated",
   },
 ];
 
@@ -157,6 +157,50 @@ export default function NotificationPreferences() {
     void loadPreferences();
   }, [loadPreferences]);
 
+  useEffect(() => {
+    let cancelled = false;
+    let unsubscribe: (() => void) | null = null;
+
+    void listenForForegroundMessages((payload) => {
+      const title =
+        payload.notification?.title ||
+        payload.data?.title ||
+        "Team Keh & Devine";
+
+      const message =
+        payload.notification?.body ||
+        payload.data?.message ||
+        "You have a new notification.";
+
+      setPushNotice(`${title}: ${message}`);
+
+      if (Notification.permission === "granted") {
+        void navigator.serviceWorker.ready.then((registration) =>
+          registration.showNotification(title, {
+            body: message,
+            icon: "/icon-192.png",
+            data: {
+              link: payload.data?.link || "/dashboard/notifications",
+            },
+          })
+        );
+      }
+    }).then((stopListening) => {
+      if (cancelled) {
+        stopListening?.();
+      } else {
+        unsubscribe = stopListening;
+      }
+    }).catch((listenerError) => {
+      console.error("Foreground push listener failed:", listenerError);
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, []);
+
   function updatePreference(key: keyof Preferences, checked: boolean) {
     setPreferences((current) => ({
       ...current,
@@ -247,21 +291,21 @@ export default function NotificationPreferences() {
       // Wait for the existing root service worker registration.
       const registration = await navigator.serviceWorker.ready;
 
-      // Generate or retrieve the Firebase Installation ID.
-      const fid = await getBrowserFcmFid(registration);
+      // Register this browser and retrieve its FCM registration token.
+const token = await registerBrowserForPush(registration);
 
-      // Register this browser with the authenticated account.
-      const response = await fetch("/api/notifications/devices", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          platform: "WEB",
-          fid,
-          deviceName: navigator.userAgent.slice(0, 100),
-        }),
-      });
+// Register this browser with the authenticated account.
+const response = await fetch("/api/notifications/devices", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    platform: "WEB",
+    token,
+    deviceName: navigator.userAgent.slice(0, 100),
+  }),
+});
 
       const data = await response.json();
 
@@ -467,7 +511,7 @@ export default function NotificationPreferences() {
         <p className="mt-1 text-sm leading-6 text-blue-800">
           In-app notifications are available. Email delivery is
           implemented using Resend but still requires API credentials
-          and a verified sender. Firebase Admin and browser FID
+          and a verified sender. Firebase Admin and browser FCM token
           registration are integrated. Actual push delivery still
           requires successful registration and testing. Android and
           iOS client integration and device testing remain pending.
@@ -499,3 +543,8 @@ export default function NotificationPreferences() {
     </div>
   );
 }
+
+
+
+
+

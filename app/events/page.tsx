@@ -1,3 +1,4 @@
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 
 import Link from "next/link";
 import { Suspense } from "react";
@@ -126,11 +127,7 @@ export default function EventsPage({ basePath = "/events" }: { basePath?: string
           </div>
 
           <Suspense
-            fallback={
-              <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-600">
-                Loading events...
-              </div>
-            }
+            fallback={<WebsiteLoadingSkeleton />}
           >
             <PublishedEvents basePath={basePath} />
           </Suspense>

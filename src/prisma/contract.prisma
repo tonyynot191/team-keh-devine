@@ -1,3 +1,4 @@
+
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
@@ -25,6 +26,7 @@ model User {
   profileImagePublicId       String?
   accommodations             Accommodation[]
   activityLogs               ActivityLog[]
+  businessAds                BusinessAd[]
   notifications              Notification[]
   notificationDevices        NotificationDevice[]
   passwordResetTokens        PasswordResetToken[]
@@ -59,6 +61,31 @@ model Accommodation {
   createdBy          User?     @relation(fields: [createdById], references: [id], map: "Accommodation_createdById_fkey")
 
   @@index([createdById], map: "Accommodation_createdById_idx")
+}
+
+model BusinessAd {
+  id           Int       @id(map: "BusinessAd_pkey") @default(autoincrement())
+  businessName String
+  title        String
+  category     String
+  description  String
+  imageUrl     String
+  targetUrl    String?
+  contactPhone String?
+  contactEmail String?
+  status       String    @default("DRAFT")
+  sortOrder    Int       @default(0)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  approvedAt   DateTime?
+  publishedAt  DateTime?
+  createdById  Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now())
+  createdBy    User?     @relation(fields: [createdById], references: [id], map: "BusinessAd_createdById_fkey")
+
+  @@index([status, sortOrder], map: "BusinessAd_status_sortOrder_idx")
+  @@index([createdById], map: "BusinessAd_createdById_idx")
 }
 
 model ActivityLog {
@@ -409,3 +436,4 @@ model WebsiteSection {
 
   @@index([pageId], name: "WebsiteSection_pageId_idx")
 }
+

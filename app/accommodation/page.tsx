@@ -1,3 +1,4 @@
+import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -241,7 +242,7 @@ async function AccommodationContent() {
 
 export default function AccommodationPage() {
   return (
-    <Suspense fallback={<AccommodationFallback />}>
+    <Suspense fallback={<WebsiteLoadingSkeleton />}>
       <AccommodationContent />
     </Suspense>
   );

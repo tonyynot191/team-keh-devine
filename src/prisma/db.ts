@@ -9,4 +9,9 @@ export const contract = contractFromJson<Contract>(contractJson);
 export const db = postgres({
   contract,
   url: process.env['DATABASE_URL']!,
+  poolOptions: {
+    connectionTimeoutMillis: 30000,
+    idleTimeoutMillis: 30000,
+    max: 3,
+  },
 });

@@ -5,8 +5,9 @@ const noStoreHeaders = {
   "Cache-Control": "no-store, private",
 };
 
-export async function GET() {
-  const session = await verifySession();
+export async function GET(request: Request) {
+  const platform = request.headers.get("x-team-keh-client") === "app" ? "APP" : "WEB";
+  const session = await verifySession(platform);
 
   if (!session) {
     return Response.json(

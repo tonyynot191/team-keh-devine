@@ -21,6 +21,7 @@ type GeneralSettings = {
   logoUrl: string;
   contactEmail: string;
   contactPhone: string;
+  websiteStudioEnabled: boolean;
 };
 
 type BrandingSettings = {
@@ -85,6 +86,7 @@ const defaultGeneral: GeneralSettings = {
   logoUrl: "",
   contactEmail: "",
   contactPhone: "",
+  websiteStudioEnabled: true,
 };
 
 const defaultBranding: BrandingSettings = {
@@ -499,6 +501,33 @@ async function saveUserManagement() {
                       placeholder="Enter contact number"
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
                     />
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <h3 className="font-semibold text-slate-900">Website Studio Availability</h3>
+                      <p className="max-w-2xl text-sm text-slate-500">
+                        Control whether users can access Website Studio to create or edit projects. Disabling Studio does not delete saved projects or affect published websites.
+                      </p>
+                    </div>
+                    <label className="flex cursor-pointer items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={general.websiteStudioEnabled}
+                        onChange={(event) =>
+                          setGeneral((current) => ({
+                            ...current,
+                            websiteStudioEnabled: event.target.checked,
+                          }))
+                        }
+                        className="h-5 w-5 rounded border-slate-300 text-blue-700 focus:ring-blue-500"
+                      />
+                      <span className="text-sm font-medium text-slate-700">
+                        {general.websiteStudioEnabled ? "Enabled" : "Disabled"}
+                      </span>
+                    </label>
                   </div>
                 </div>
 

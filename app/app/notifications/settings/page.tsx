@@ -124,14 +124,7 @@ export default function NotificationSettingsPage() {
   return (
     <main className="min-h-screen w-full min-w-0 bg-slate-50 px-4 pb-28 pt-6 text-slate-900 sm:px-6">
       <div className="mx-auto w-full max-w-3xl">
-        <Link
-          href="/app"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900"
-        >
-          <span aria-hidden="true">←</span> Back to app
-        </Link>
-
-        <header className="mb-7 mt-5">
+<header className="mb-7 mt-5">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">
             Preferences
           </p>
@@ -221,3 +214,4 @@ export default function NotificationSettingsPage() {
     </main>
   );
 }
+
