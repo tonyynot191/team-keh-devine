@@ -19,7 +19,7 @@ const SECURITY_RANGES = {
   maxFailedLoginAttempts: [3, 10],
   loginAttemptWindowMinutes: [5, 60],
   loginBlockDurationMinutes: [5, 1440],
-  sessionDurationDays: [1, 30],
+  sessionDurationDays: [1, 365],
 } as const;
 
 const NOTIFICATION_SETTING_KEYS = new Set([

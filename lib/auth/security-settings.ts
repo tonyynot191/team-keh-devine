@@ -15,7 +15,7 @@ const defaultSettings: SecuritySettings = {
   maxFailedLoginAttempts: 5,
   loginAttemptWindowMinutes: 15,
   loginBlockDurationMinutes: 15,
-  sessionDurationDays: 7,
+  sessionDurationDays: 365,
 };
 
 const ranges = {
@@ -23,7 +23,7 @@ const ranges = {
   maxFailedLoginAttempts: [3, 10],
   loginAttemptWindowMinutes: [5, 60],
   loginBlockDurationMinutes: [5, 1440],
-  sessionDurationDays: [1, 30],
+  sessionDurationDays: [1, 365],
 } as const;
 
 function validNumber(

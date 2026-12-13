@@ -12,9 +12,8 @@ const COOKIE_NAMES: Record<SessionPlatform, string> = {
   APP: "team-keh-app-session",
 };
 
-const WEB_ABSOLUTE_SESSION_DAYS = 90;
-const APP_INACTIVITY_SESSION_DAYS = 365;
-const APP_ABSOLUTE_SESSION_DAYS = 3650;
+const SESSION_INACTIVITY_DAYS = 365;
+const SESSION_ABSOLUTE_DAYS = 3650;
 const RENEWAL_INTERVAL_MINUTES = 15;
 
 function createToken() {
@@ -35,20 +34,12 @@ export async function createSession(
 ) {
   const now = new Date();
 
-  const settings = platform === "WEB"
-    ? await getSecuritySettings()
-    : null;
-
   const inactivityDays = platform === "APP"
-    ? APP_INACTIVITY_SESSION_DAYS
-    : settings!.sessionDurationDays;
-
-  const absoluteDays = platform === "APP"
-    ? APP_ABSOLUTE_SESSION_DAYS
-    : WEB_ABSOLUTE_SESSION_DAYS;
+    ? SESSION_INACTIVITY_DAYS
+    : (await getSecuritySettings()).sessionDurationDays;
 
   const expiresAt = addDays(now, inactivityDays);
-  const absoluteExpiresAt = addDays(now, absoluteDays);
+  const absoluteExpiresAt = addDays(now, SESSION_ABSOLUTE_DAYS);
   const token = createToken();
 
   await db.orm.public.UserSession.create({
@@ -103,39 +94,87 @@ export async function verifySession(
       return null;
     }
 
+    return { userId };
+  } catch (error) {
+    console.error(`${platform} session verification error:`, error);
+    return null;
+  }
+}
+
+/**
+ * Renews the database expiry and browser cookie together.
+ * Call only from a Route Handler.
+ */
+export async function renewSession(
+  platform: SessionPlatform,
+  userId: number
+): Promise<boolean> {
+  const cookieStore = await cookies();
+  const cookieName = COOKIE_NAMES[platform];
+  const token = cookieStore.get(cookieName)?.value;
+
+  if (!token) return false;
+
+  try {
+    const now = new Date();
+    const tokenHash = hashToken(token);
+
+    const session = await db.orm.public.UserSession
+      .where({ tokenHash, platform, userId })
+      .where((item) => item.revokedAt.isNull())
+      .where((item) => item.expiresAt.gt(now))
+      .where((item) => item.absoluteExpiresAt.gt(now))
+      .first();
+
+    if (!session) {
+      cookieStore.delete(cookieName);
+      return false;
+    }
+
+    const lastUsedAt = new Date(session.lastUsedAt);
     const shouldRenew =
-      now.getTime() - new Date(session.lastUsedAt).getTime() >=
+      now.getTime() - lastUsedAt.getTime() >=
       RENEWAL_INTERVAL_MINUTES * 60 * 1000;
+
+    let expiresAt = new Date(session.expiresAt);
 
     if (shouldRenew) {
       const inactivityDays = platform === "APP"
-        ? APP_INACTIVITY_SESSION_DAYS
+        ? SESSION_INACTIVITY_DAYS
         : (await getSecuritySettings()).sessionDurationDays;
 
       const inactivityExpiry = addDays(now, inactivityDays);
       const absoluteExpiry = new Date(session.absoluteExpiresAt);
 
-      const renewedExpiry =
-        inactivityExpiry < absoluteExpiry
-          ? inactivityExpiry
-          : absoluteExpiry;
+      expiresAt = inactivityExpiry < absoluteExpiry
+        ? inactivityExpiry
+        : absoluteExpiry;
 
-      await db.orm.public.UserSession
-        .where({ id: session.id, tokenHash, platform })
+      const updated = await db.orm.public.UserSession
+        .where({ id: session.id, tokenHash, platform, userId })
         .where((item) => item.revokedAt.isNull())
+        .where((item) => item.expiresAt.gt(now))
+        .where((item) => item.absoluteExpiresAt.gt(now))
         .update({
           lastUsedAt: now,
-          expiresAt: renewedExpiry,
+          expiresAt,
         });
 
-            // Cookie renewal is handled separately in a Route Handler.
-      // Server Components cannot modify cookies during rendering.
+      if (!updated) return false;
     }
 
-    return { userId };
+    cookieStore.set(cookieName, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      expires: expiresAt,
+    });
+
+    return true;
   } catch (error) {
-    console.error(`${platform} session verification error:`, error);
-    return null;
+    console.error(`${platform} session renewal error:`, error);
+    return false;
   }
 }
 

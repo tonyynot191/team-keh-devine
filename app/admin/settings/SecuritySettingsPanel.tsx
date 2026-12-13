@@ -15,7 +15,7 @@ const defaultSettings: SecuritySettings = {
   maxFailedLoginAttempts: 5,
   loginAttemptWindowMinutes: 15,
   loginBlockDurationMinutes: 15,
-  sessionDurationDays: 7,
+  sessionDurationDays: 365,
 };
 
 const fields: {
@@ -61,9 +61,9 @@ const fields: {
   {
     key: "sessionDurationDays",
     title: "Session Duration",
-    description: "How long a successful login session remains valid.",
+    description: "Number of days a successful login remains valid without activity.",
     min: 1,
-    max: 30,
+    max: 365,
     unit: "days",
   },
 ];

@@ -1,24 +1,25 @@
 ﻿import { db } from "@/src/prisma/db";
-import { verifySession } from "@/lib/auth/session";
+import {
+  verifySession,
+  renewSession,
+} from "@/lib/auth/session";
 
 const noStoreHeaders = {
   "Cache-Control": "no-store, private",
 };
 
 export async function GET(request: Request) {
-  const platform = request.headers.get("x-team-keh-client") === "app" ? "APP" : "WEB";
+  const platform =
+    request.headers.get("x-team-keh-client") === "app"
+      ? "APP"
+      : "WEB";
+
   const session = await verifySession(platform);
 
   if (!session) {
     return Response.json(
-      {
-        success: false,
-        message: "You are not logged in.",
-      },
-      {
-        status: 401,
-        headers: noStoreHeaders,
-      }
+      { success: false, message: "You are not logged in." },
+      { status: 401, headers: noStoreHeaders }
     );
   }
 
@@ -29,14 +30,17 @@ export async function GET(request: Request) {
 
     if (!user || !user.isActive) {
       return Response.json(
-        {
-          success: false,
-          message: "Account not found or inactive.",
-        },
-        {
-          status: 401,
-          headers: noStoreHeaders,
-        }
+        { success: false, message: "Account not found or inactive." },
+        { status: 401, headers: noStoreHeaders }
+      );
+    }
+
+    const renewed = await renewSession(platform, session.userId);
+
+    if (!renewed) {
+      return Response.json(
+        { success: false, message: "Your session has expired. Please log in again." },
+        { status: 401, headers: noStoreHeaders }
       );
     }
 
@@ -52,22 +56,13 @@ export async function GET(request: Request) {
           profileImageUrl: user.profileImageUrl,
         },
       },
-      {
-        headers: noStoreHeaders,
-      }
+      { headers: noStoreHeaders }
     );
   } catch (error) {
     console.error("Current user error:", error);
-
     return Response.json(
-      {
-        success: false,
-        message: "Unable to retrieve account information.",
-      },
-      {
-        status: 500,
-        headers: noStoreHeaders,
-      }
+      { success: false, message: "Unable to retrieve account information." },
+      { status: 500, headers: noStoreHeaders }
     );
   }
 }
