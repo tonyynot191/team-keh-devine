@@ -1,4 +1,5 @@
-﻿import { db } from "@/src/prisma/db";
+﻿
+import { db } from "@/src/prisma/db";
 import { createSession } from "@/lib/auth/session";
 import {
   getLoginRateLimit,
@@ -12,8 +13,15 @@ const noStoreHeaders = {
 };
 
 export async function POST(request: Request) {
+  let stage = "request parsing";
+
   try {
-    const platform = request.headers.get("x-team-keh-client") === "app" ? "APP" : "WEB";
+    stage = "request parsing";
+    const platform =
+      request.headers.get("x-team-keh-client") === "app"
+        ? "APP"
+        : "WEB";
+
     const body = await request.json();
 
     const email = String(body.email ?? "").trim().toLowerCase();
@@ -42,7 +50,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check whether this email is temporarily blocked.
+    stage = "login rate-limit lookup";
     const rateLimit = await getLoginRateLimit(email);
 
     if (rateLimit.blocked) {
@@ -61,16 +69,19 @@ export async function POST(request: Request) {
       );
     }
 
+    stage = "user database lookup";
     const user = await db.orm.public.User
       .where({ email })
       .first();
 
+    stage = "password verification";
     const passwordMatches =
       user && user.isActive
         ? await bcrypt.compare(password, user.passwordHash)
         : false;
 
     if (!passwordMatches || !user) {
+      stage = "recording failed login";
       await recordFailedLogin(email);
 
       return Response.json(
@@ -85,9 +96,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Clear failed attempts after successful authentication.
+    stage = "clearing failed login attempts";
     await clearLoginAttempts(email);
 
+    stage = "creating user session";
     await createSession(user.id, platform);
 
     return Response.json(
@@ -107,7 +119,7 @@ export async function POST(request: Request) {
       }
     );
   } catch (error) {
-    console.error("Login error:", error);
+    console.error(`[AUTH LOGIN] Failed at stage: ${stage}`, error);
 
     return Response.json(
       {

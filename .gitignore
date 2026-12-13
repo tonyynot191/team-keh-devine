@@ -66,3 +66,5 @@ dist/
 
 # Prisma contract backups
 src/prisma/*.notifications-backup
+.vercel
+.env*
