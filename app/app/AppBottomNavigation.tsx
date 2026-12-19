@@ -1,4 +1,3 @@
-﻿
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
@@ -11,6 +10,8 @@ import {
   Compass,
   UserRound,
 } from "lucide-react";
+import { useAppSwipeNavigation } from "./AppSwipeNavigationContext";
+import { openTab } from "./openTab";
 
 const items = [
   { label: "Home", icon: Home, href: "/app" },
@@ -22,6 +23,7 @@ const items = [
 
 function AppBottomNavigationContent() {
   const pathname = usePathname();
+  const { progress, isDragging } = useAppSwipeNavigation();
 
   const [mounted, setMounted] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -64,8 +66,17 @@ function AppBottomNavigationContent() {
     return () => observer.disconnect();
   }, [pathname]);
 
-  // Verify authentication on route changes without hiding
-  // the navigation while the request is running.
+  // A new profile picture shows here straight away.
+  useEffect(() => {
+    const update = (event: Event) =>
+      setUserImageUrl((event as CustomEvent<string | null>).detail ?? null);
+    window.addEventListener("tkd:profile-updated", update);
+    return () => window.removeEventListener("tkd:profile-updated", update);
+  }, []);
+
+  // Re-check the session when leaving the tabs, not on every tab switch.
+  const authKey = items.some((item) => item.href === pathname) ? "tabs" : pathname;
+
   useEffect(() => {
     if (!mounted) return;
 
@@ -135,7 +146,7 @@ function AppBottomNavigationContent() {
     return () => {
       active = false;
     };
-  }, [mounted, pathname]);
+  }, [mounted, authKey]);
 
   if (
     !mounted ||
@@ -153,25 +164,42 @@ function AppBottomNavigationContent() {
       data-app-bottom-nav="true"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-lg"
     >
-      <div className="mx-auto grid max-w-xl grid-cols-5">
-        {items.map((item) => {
+      <div className="relative mx-auto grid max-w-xl grid-cols-5">
+        {items.map((item, index) => {
           const Icon = item.icon;
 
-          const active =
+          const routeActive =
             pathname === item.href ||
             (item.href !== "/app" &&
               pathname.startsWith(`${item.href}/`));
+
+          const distance =
+            progress === null
+              ? routeActive ? 0 : 1
+              : Math.abs(progress - index);
+
+          const strength = Math.max(0, Math.min(1, 1 - distance));
 
           return (
             <Link
               key={item.href}
               href={item.href}
               prefetch={true}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium transition ${
-                active
-                  ? "text-blue-900"
-                  : "text-gray-500 hover:text-blue-800"
+              onClick={(event) => {
+                // Signed-in tab to tab: no server round trip.
+                if (authKey !== "tabs") return;
+                event.preventDefault();
+                openTab(item.href);
+              }}
+              className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs ${
+                strength > 0.5 ? "text-blue-900" : "text-gray-500"
               }`}
+              style={{
+                color: isDragging
+                  ? `color-mix(in srgb, var(--color-blue-900) ${strength * 100}%, var(--color-gray-500))`
+                  : undefined,
+                fontWeight: strength > 0.5 ? 700 : 400,
+              }}
             >
               {item.label === "Profile" ? (
                 <span
@@ -198,7 +226,10 @@ function AppBottomNavigationContent() {
                   )}
                 </span>
               ) : (
-                <Icon size={21} strokeWidth={active ? 2.5 : 1.8} />
+                <Icon
+                  size={21}
+                  strokeWidth={1.8 + strength * 0.7}
+                />
               )}
 
               <span>{item.label}</span>
@@ -217,3 +248,5 @@ export default function AppBottomNavigation() {
     </Suspense>
   );
 }
+
+

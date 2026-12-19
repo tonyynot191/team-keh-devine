@@ -1,4 +1,5 @@
 import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
+import { formatNaira } from "@/lib/format-naira";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -13,15 +14,6 @@ function formatDate(value: Date | string) {
     timeStyle: "short",
     timeZone: "Africa/Lagos",
   });
-}
-
-function formatPrice(priceKobo: number) {
-  if (priceKobo === 0) return "Free";
-
-  return `\u20A6${(priceKobo / 100).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
 }
 
 async function EventDetails({
@@ -269,7 +261,7 @@ async function EventDetails({
                             </h3>
 
                             <span className="shrink-0 whitespace-nowrap font-bold text-blue-800">
-                              {formatPrice(ticket.priceKobo)}
+                              {formatNaira(ticket.priceKobo)}
                             </span>
                           </div>
 

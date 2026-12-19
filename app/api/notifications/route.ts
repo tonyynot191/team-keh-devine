@@ -1,5 +1,5 @@
 
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 import { Client } from "pg";
 
 const headers = {
@@ -13,7 +13,10 @@ function json(data: unknown, status = 200) {
 }
 
 export async function GET(request: Request) {
-  const user = await getAuthenticatedUser();
+  const isAppRequest = request.headers.get("x-team-keh-client") === "app";
+  const user = isAppRequest
+    ? await getAuthenticatedAppUser()
+    : await getAuthenticatedUser();
 
   if (!user) {
     return json(

@@ -1,7 +1,10 @@
-﻿
+
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
+import { appLink } from "@/lib/app-links";
 import { Settings } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -54,6 +57,7 @@ export default function NotificationBell({
 }: {
   appMode?: boolean;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"ALL" | "UNREAD">("ALL");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -83,6 +87,7 @@ export default function NotificationBell({
       const response = await fetch("/api/notifications", {
         method: "GET",
         cache: "no-store",
+        headers: appMode ? { "x-team-keh-client": "app" } : undefined,
       });
 
       if (response.status === 401) {
@@ -140,7 +145,10 @@ export default function NotificationBell({
 
       const response = await fetch(
         `/api/notifications?${params.toString()}`,
-        { cache: "no-store" }
+        {
+          cache: "no-store",
+          headers: appMode ? { "x-team-keh-client": "app" } : undefined,
+        }
       );
 
       if (response.status === 401) {
@@ -186,18 +194,41 @@ export default function NotificationBell({
     }
   };
 
-  // Refresh only after the notification panel has been opened.
+  // Load notifications as soon as the bell mounts.
   useEffect(() => {
-    if (!open || authenticated !== true) return;
+    void loadNotifications();
+  }, [loadNotifications]);
 
-    const interval = window.setInterval(() => {
+  // Keep the unread badge updated while the panel is closed.
+  useEffect(() => {
+    if (authenticated !== true) return;
+
+    const refreshIfVisible = () => {
       if (document.visibilityState === "visible") {
         void loadNotifications();
       }
-    }, 60000);
+    };
 
-    return () => window.clearInterval(interval);
-  }, [open, authenticated, loadNotifications]);
+    const interval = window.setInterval(refreshIfVisible, 60000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, [authenticated, loadNotifications]);
+
+  // Refresh on a new push, and close the panel on Back or Forward.
+  useEffect(() => {
+    const refresh = () => void loadNotifications();
+    const close = () => setOpen(false);
+    window.addEventListener("tkd:push", refresh);
+    window.addEventListener("popstate", close);
+    return () => {
+      window.removeEventListener("tkd:push", refresh);
+      window.removeEventListener("popstate", close);
+    };
+  }, [loadNotifications]);
 
   const markAsRead = async (id: number) => {
     const notification = notifications.find((item) => item.id === id);
@@ -216,6 +247,7 @@ export default function NotificationBell({
     try {
       const response = await fetch(`/api/notifications/${id}/read`, {
         method: "PATCH",
+        headers: appMode ? { "x-team-keh-client": "app" } : undefined,
       });
 
       if (!response.ok) {
@@ -244,6 +276,7 @@ export default function NotificationBell({
     try {
       const response = await fetch("/api/notifications/read-all", {
         method: "PATCH",
+        headers: appMode ? { "x-team-keh-client": "app" } : undefined,
       });
 
       if (!response.ok) {
@@ -320,7 +353,7 @@ export default function NotificationBell({
         )}
       </button>
 
-      {open && (
+      {open && createPortal(
         <>
           <button
             type="button"
@@ -453,22 +486,14 @@ export default function NotificationBell({
                       <div className="min-w-0 flex-1">
                         {item.link ? (
                           <Link
-                            href={item.link}
+                            href={appMode ? appLink(item.link) : item.link}
                             onClick={async (event) => {
-                              if (!item.isRead) {
-                                event.preventDefault();
-
-                                try {
-                                  await markAsRead(item.id);
-                                  window.location.assign(item.link!);
-                                } catch {
-                                  setError(
-                                    "Unable to mark notification as read. Please try again."
-                                  );
-                                }
-                              } else {
-                                setOpen(false);
-                              }
+                              event.preventDefault();
+                              const link = item.link!;
+                              setOpen(false);
+                              // Open the page even if saving "read" fails.
+                              await markAsRead(item.id).catch(() => {});
+                              router.push(appMode ? appLink(link) : link);
                             }}
                             className="block"
                           >
@@ -540,7 +565,7 @@ export default function NotificationBell({
   {appMode ? (
     <div className="flex items-center justify-between">
       <Link
-        href="/app/services#announcements"
+        href="/app/services?section=announcements"
         onClick={() => setOpen(false)}
         className="text-xs font-bold text-blue-700 hover:text-blue-900"
       >
@@ -568,7 +593,8 @@ export default function NotificationBell({
   )}
 </div>
           </section>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );

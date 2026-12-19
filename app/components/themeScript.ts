@@ -1,0 +1,2 @@
+// Runs before the first paint, so the wrong theme never flashes.
+export const themeScript = `(function(){var t;try{t=localStorage.getItem("team-keh-app-theme")}catch(e){}var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.style.colorScheme=r.dataset.theme;if(d)document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content="#0f172a"})})()`;

@@ -1,119 +1,14 @@
-﻿"use client";
+"use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import type { ReactNode } from "react";
+import { setTheme, useTheme, type AppTheme } from "../components/theme";
 
-export type AppTheme = "light" | "dark" | "system";
-
-type AppThemeContextType = {
-  theme: AppTheme;
-  setTheme: (theme: AppTheme) => void;
-};
-
-const AppThemeContext = createContext<AppThemeContextType | null>(null);
-
-export function useAppTheme() {
-  const context = useContext(AppThemeContext);
-
-  if (!context) {
-    throw new Error("useAppTheme must be used inside AppThemeProvider.");
-  }
-
-  return context;
-}
-
-export default function AppThemeProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const [theme, setTheme] = useState<AppTheme>("system");
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
-  const [themeReady, setThemeReady] = useState(false);
-
-  useEffect(() => {
-    let savedTheme: string | null = null;
-
-    try {
-      savedTheme = localStorage.getItem("team-keh-app-theme");
-    } catch {
-      // Keep the default system appearance if storage is unavailable.
-    }
-
-    if (
-      savedTheme === "light" ||
-      savedTheme === "dark" ||
-      savedTheme === "system"
-    ) {
-      setTheme(savedTheme);
-    }
-
-    setThemeReady(true);
-  }, []);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const applyTheme = () => {
-      const resolved =
-        theme === "system"
-          ? media.matches
-            ? "dark"
-            : "light"
-          : theme;
-
-      setResolvedTheme(resolved);
-    };
-
-    applyTheme();
-
-    if (theme === "system") {
-      media.addEventListener("change", applyTheme);
-      return () => media.removeEventListener("change", applyTheme);
-    }
-  }, [theme]);
-
-  useEffect(() => {
-    if (!themeReady) return;
-
-    try {
-      localStorage.setItem("team-keh-app-theme", theme);
-    } catch {
-      // The selected theme still works for this session.
-    }
-  }, [theme, themeReady]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-
-    root.dataset.appTheme = resolvedTheme;
-    root.style.colorScheme = resolvedTheme;
-
-    return () => {
-      delete root.dataset.appTheme;
-      root.style.colorScheme = "";
-    };
-  }, [resolvedTheme]);
-
-  return (
-    <AppThemeContext.Provider value={{ theme, setTheme }}>
-      <div
-        className="app-theme-root min-h-screen"
-        data-app-theme={resolvedTheme}
-      >
-        {children}
-      </div>
-    </AppThemeContext.Provider>
-  );
+export default function AppThemeProvider({ children }: { children: ReactNode }) {
+  return <div className="app-theme-root min-h-screen">{children}</div>;
 }
 
 export function AppAppearanceSettings() {
-  const { theme, setTheme } = useAppTheme();
+  const theme = useTheme();
 
   const options: { value: AppTheme; label: string; description: string }[] = [
     {

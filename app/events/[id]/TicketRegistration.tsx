@@ -1,6 +1,8 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { formatNaira } from "@/lib/format-naira";
 import { useState } from "react";
 import QRCode from "qrcode";
 
@@ -53,15 +55,6 @@ type Props = {
   loginHref?: string;
 };
 
-function formatPrice(priceKobo: number) {
-  if (priceKobo === 0) return "Free";
-
-  return `\u20A6${(priceKobo / 100).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
 export default function TicketRegistration({
   eventId,
   ticketTypes,
@@ -69,6 +62,7 @@ export default function TicketRegistration({
   allowMultipleTickets,
   loginHref = "/login",
 }: Props) {
+  const router = useRouter();
   const [selectedTicketId, setSelectedTicketId] = useState(
     String(ticketTypes[0]?.id ?? "")
   );
@@ -113,6 +107,7 @@ export default function TicketRegistration({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-team-keh-client": window.location.pathname.startsWith("/app") ? "app" : "web",
         },
         credentials: "same-origin",
         body: JSON.stringify({
@@ -122,6 +117,7 @@ export default function TicketRegistration({
       });
 
       const data = (await response.json()) as OrderResponse;
+      if (response.ok) router.refresh();
 
       if (!response.ok) {
         if (response.status === 401) {
@@ -195,7 +191,7 @@ export default function TicketRegistration({
 
             <p>
               <strong>Total:</strong>{" "}
-              {formatPrice(result.order.totalAmountKobo)}
+              {formatNaira(result.order.totalAmountKobo)}
             </p>
 
             <p>
@@ -278,7 +274,7 @@ export default function TicketRegistration({
         >
           {ticketTypes.map((ticket) => (
             <option key={ticket.id} value={ticket.id}>
-              {ticket.name} - {formatPrice(ticket.priceKobo)}
+              {ticket.name} - {formatNaira(ticket.priceKobo)}
             </option>
           ))}
         </select>
@@ -325,7 +321,7 @@ export default function TicketRegistration({
             <span className="text-blue-900">Price per ticket</span>
 
             <strong className="shrink-0 text-blue-950">
-              {formatPrice(selectedTicket.priceKobo)}
+              {formatNaira(selectedTicket.priceKobo)}
             </strong>
           </div>
 
@@ -340,7 +336,7 @@ export default function TicketRegistration({
               <span className="font-bold text-blue-950">Total</span>
 
               <strong className="shrink-0 text-lg text-blue-950">
-                {formatPrice(selectedTicket.priceKobo * quantity)}
+                {formatNaira(selectedTicket.priceKobo * quantity)}
               </strong>
             </div>
           </div>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
@@ -34,15 +34,15 @@ export default function TicketQr({
   }, [token]);
 
   return (
-    <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4 text-center">
+    <div className="mt-4 min-w-0 rounded-xl border border-green-200 bg-green-50 p-3 text-center">
       <p className="font-semibold text-green-900">Confirmed entry ticket</p>
-      <p className="mt-1 text-xs text-green-800">{ticketNumber}</p>
+      <p className="mt-1 break-all text-xs text-green-800">{ticketNumber}</p>
 
       {image ? (
         <img
           src={image}
           alt={`Entry QR code for ${ticketNumber}`}
-          className="mx-auto mt-3 h-60 w-60 max-w-full"
+          className="mx-auto mt-3 aspect-square w-full max-w-60 rounded-lg bg-white"
         />
       ) : error ? (
         <p className="mt-3 text-sm text-red-700">

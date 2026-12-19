@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 import { useEffect, useRef, useState } from "react";
 
@@ -34,7 +34,7 @@ const services = [
   {
     title: "Accommodation",
     description: "Explore student housing options",
-    href: "/app/accommodation",
+    href: "/app/services?section=accommodation",
     icon: Building2,
     color: "bg-amber-100 text-amber-800",
   },
@@ -48,7 +48,7 @@ const services = [
   {
     title: "Freshers' Hub",
     description: "Helpful information for new students",
-    href: "/app/services#freshers-hub",
+    href: "/app/services?section=freshers-hub",
     icon: GraduationCap,
     color: "bg-green-100 text-green-800",
   },
@@ -282,7 +282,7 @@ export default function MobileAppHome({
           </div>
         </main>
       ) : (
-        <main className="min-h-screen bg-slate-50 pb-[calc(88px+env(safe-area-inset-bottom))]">
+        <main className="bg-slate-50 pb-[calc(64px+env(safe-area-inset-bottom))]">
           <header className="bg-linear-to-br from-slate-950 via-blue-950 to-blue-900 px-5 pb-9 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
             <div className="mx-auto max-w-xl">
               <div className="flex items-center justify-between">
@@ -391,7 +391,7 @@ export default function MobileAppHome({
               </p>
 
               <Link
-                href="/app/services#freshers-hub"
+                href="/app/services?section=freshers-hub"
                 className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-blue-950 dark:bg-blue-950 dark:text-white"
               >
                 Open Freshers' Hub
@@ -420,5 +420,7 @@ export default function MobileAppHome({
     </>
   );
 }
+
+
 
 

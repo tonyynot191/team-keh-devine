@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, randomUUID } from "crypto";
 import { Client } from "pg";
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 import { getEventsTicketingSettings } from "@/lib/events-ticketing-settings";
 
 const headers = { "Cache-Control": "no-store, private" };
@@ -41,7 +41,10 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getAuthenticatedUser();
+  const user =
+    request.headers.get("x-team-keh-client") === "app"
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
   if (!user) return json({ error: "Please log in to register." }, 401);
   if (user.role !== "STUDENT") {

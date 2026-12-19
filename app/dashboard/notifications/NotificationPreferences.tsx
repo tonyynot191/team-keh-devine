@@ -1,8 +1,8 @@
-﻿
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { registerBrowserForPush, listenForForegroundMessages } from "@/lib/push/firebase-client";
+import { enablePush } from "@/lib/push/enable-push";
 
 type Preferences = {
   emailNotificationsEnabled: boolean;
@@ -157,50 +157,6 @@ export default function NotificationPreferences() {
     void loadPreferences();
   }, [loadPreferences]);
 
-  useEffect(() => {
-    let cancelled = false;
-    let unsubscribe: (() => void) | null = null;
-
-    void listenForForegroundMessages((payload) => {
-      const title =
-        payload.notification?.title ||
-        payload.data?.title ||
-        "Team Keh & Devine";
-
-      const message =
-        payload.notification?.body ||
-        payload.data?.message ||
-        "You have a new notification.";
-
-      setPushNotice(`${title}: ${message}`);
-
-      if (Notification.permission === "granted") {
-        void navigator.serviceWorker.ready.then((registration) =>
-          registration.showNotification(title, {
-            body: message,
-            icon: "/icon-192.png",
-            data: {
-              link: payload.data?.link || "/dashboard/notifications",
-            },
-          })
-        );
-      }
-    }).then((stopListening) => {
-      if (cancelled) {
-        stopListening?.();
-      } else {
-        unsubscribe = stopListening;
-      }
-    }).catch((listenerError) => {
-      console.error("Foreground push listener failed:", listenerError);
-    });
-
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
-  }, []);
-
   function updatePreference(key: keyof Preferences, checked: boolean) {
     setPreferences((current) => ({
       ...current,
@@ -252,73 +208,10 @@ export default function NotificationPreferences() {
     setPushNotice("");
 
     try {
-      if (
-        typeof window === "undefined" ||
-        !("Notification" in window)
-      ) {
-        throw new Error(
-          "This browser does not support push notifications."
-        );
-      }
-
-      if (!("serviceWorker" in navigator)) {
-        throw new Error(
-          "This browser does not support service workers."
-        );
-      }
-
-      if (!window.isSecureContext) {
-        throw new Error(
-          "Push notifications require a secure connection (HTTPS)."
-        );
-      }
-
-      // Request permission only after the user clicks the button.
-      let permission = Notification.permission;
-
-      if (permission === "default") {
-        permission = await Notification.requestPermission();
-      }
-
-      if (permission !== "granted") {
-        throw new Error(
-          permission === "denied"
-            ? "Notification permission is blocked. Allow notifications in your browser settings and try again."
-            : "Notification permission was not granted."
-        );
-      }
-
-      // Wait for the existing root service worker registration.
-      const registration = await navigator.serviceWorker.ready;
-
-      // Register this browser and retrieve its FCM registration token.
-const token = await registerBrowserForPush(registration);
-
-// Register this browser with the authenticated account.
-const response = await fetch("/api/notifications/devices", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    platform: "WEB",
-    token,
-    deviceName: navigator.userAgent.slice(0, 100),
-  }),
-});
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Unable to register this browser."
-        );
-      }
-
+      const message = await enablePush();
+      setPreferences((current) => ({ ...current, pushNotificationsEnabled: true }));
       setPushRegistered(true);
-      setPushNotice(
-        "This browser has been registered successfully for push notifications."
-      );
+      setPushNotice(message);
     } catch (err) {
       setPushError(
         err instanceof Error

@@ -1,13 +1,16 @@
 
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 
 const headers = {
   "Cache-Control": "no-store, private",
 };
 
-export async function PATCH() {
-  const user = await getAuthenticatedUser();
+export async function PATCH(request: Request) {
+  const user =
+    request.headers.get("x-team-keh-client") === "app"
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
   if (!user) {
     return Response.json(
@@ -25,7 +28,7 @@ export async function PATCH() {
         userId: user.id,
         isRead: false,
       })
-      .update({
+      .updateAndCount({
         isRead: true,
         readAt: new Date(),
       });

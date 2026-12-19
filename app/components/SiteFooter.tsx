@@ -1,6 +1,7 @@
 
 "use client";
 
+import ThemeSelect from "./ThemeSelect";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -106,6 +107,7 @@ export default function SiteFooter() {
 
         <div className="flex flex-col gap-4 pt-8 text-xs text-blue-100/50 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Team Keh & Devine. All rights reserved.</p>
+          <ThemeSelect />
           <p>Built to make student life easier.</p>
         </div>
       </div>

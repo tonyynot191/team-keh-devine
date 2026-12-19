@@ -274,6 +274,7 @@ export default function WebsitePreviewPage() {
 
   return (
     <main
+      data-keep-light
       className="min-h-screen"
       style={{
         backgroundColor,

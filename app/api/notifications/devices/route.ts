@@ -1,5 +1,6 @@
 
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { cookies } from "next/headers";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 
 const headers = {
@@ -28,8 +29,11 @@ function safeDevice(device: {
   };
 }
 
-export async function GET() {
-  const user = await getAuthenticatedUser();
+export async function GET(request: Request) {
+  const user =
+    request.headers.get("x-team-keh-client") === "app"
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
   if (!user) {
     return Response.json(
@@ -70,7 +74,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const user = await getAuthenticatedUser();
+  const user =
+    request.headers.get("x-team-keh-client") === "app"
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
   if (!user) {
     return Response.json(
@@ -171,8 +178,8 @@ export async function POST(request: Request) {
 
     // Prevent identifiers from being claimed by another account.
     if (
-      (tokenDevice && tokenDevice.userId !== user.id) ||
-      (fidDevice && fidDevice.userId !== user.id)
+      (tokenDevice?.isActive && tokenDevice.userId !== user.id) ||
+      (fidDevice?.isActive && fidDevice.userId !== user.id)
     ) {
       return Response.json(
         {
@@ -207,9 +214,9 @@ export async function POST(request: Request) {
       await db.orm.public.NotificationDevice
         .where({
           id: existing.id,
-          userId: user.id,
         })
         .update({
+          userId: user.id,
           platform,
           token,
           ...(fid ? { fid } : {}),
@@ -237,6 +244,15 @@ export async function POST(request: Request) {
       throw new Error("Registered device could not be retrieved.");
     }
 
+    // Lets logout switch off push for this browser.
+    (await cookies()).set("team-keh-push-device", String(finalDevice.id), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365 * 10,
+    });
+
     return Response.json(
       {
         success: true,
@@ -259,7 +275,10 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const user = await getAuthenticatedUser();
+  const user =
+    request.headers.get("x-team-keh-client") === "app"
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
   if (!user) {
     return Response.json(

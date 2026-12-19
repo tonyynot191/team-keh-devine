@@ -1,6 +1,9 @@
 
 @import "tailwindcss";
 
+/* dark: classes follow the chosen theme, not only the device. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -11,13 +14,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
@@ -175,251 +171,6 @@ body {
   }
 }
 
-/* =========================================
-   TEAM KEH & DEVINE - MOBILE APP DARK THEME
-   Scoped to the mobile app only.
-========================================= */
-
-/* Main app background */
-[data-app-theme="dark"] [data-app-shell] {
-  color-scheme: dark;
-  background-color: #0f172a;
-  color: #e2e8f0;
-}
-
-/* -----------------------------------------
-   CARD AND CONTENT SURFACES
------------------------------------------ */
-
-/* White cards become dark slate */
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-white"] {
-  background-color: #1e293b !important;
-}
-
-/* Light neutral surfaces */
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-slate-50"],
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-gray-50"] {
-  background-color: #0f172a !important;
-}
-
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-slate-100"],
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-gray-100"] {
-  background-color: #1e293b !important;
-}
-
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-gray-200"] {
-  background-color: #334155 !important;
-}
-
-/* -----------------------------------------
-   TEXT INSIDE CARDS
------------------------------------------ */
-
-/* Card containers inherit white text */
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-white"] {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-}
-
-/* All common text elements inside cards */
-[data-app-theme="dark"] [data-app-page-content] [class~="bg-white"] :is(
-  h1, h2, h3, h4, h5, h6,
-  p, span, small, label,
-  strong, em, li, a
-) {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-}
-
-/* Neutral text utilities throughout app content */
-[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-950"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-900"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-800"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-700"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-600"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-slate-500"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-900"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-800"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-700"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-600"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-gray-500"] {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-}
-
-/* Blue text utilities become white in dark mode */
-[data-app-theme="dark"] [data-app-page-content] [class*="text-blue-"] {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* Explicit white text stays white, including CTA links */
-[data-app-theme="dark"] [data-app-page-content] [class~="text-white"],
-[data-app-theme="dark"] [data-app-page-content] [class~="text-white"] * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* -----------------------------------------
-   BUTTONS
------------------------------------------ */
-
-/* White-background buttons have dark text */
-[data-app-theme="dark"] [data-app-page-content] button[class~="bg-white"],
-[data-app-theme="dark"] [data-app-page-content] button[class~="bg-white"] *,
-[data-app-theme="dark"] [data-app-page-content] a[class~="bg-white"][class*="rounded-xl"],
-[data-app-theme="dark"] [data-app-page-content] a[class~="bg-white"][class*="rounded-xl"] * {
-  color: #172554 !important;
-  -webkit-text-fill-color: #172554 !important;
-}
-
-/* Preserve white text on blue buttons and blue banners */
-[data-app-theme="dark"] [data-app-page-content] button[class*="bg-blue-"],
-[data-app-theme="dark"] [data-app-page-content] button[class*="bg-blue-"] *,
-[data-app-theme="dark"] [data-app-page-content] a[class*="bg-blue-"],
-[data-app-theme="dark"] [data-app-page-content] a[class*="bg-blue-"] * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* -----------------------------------------
-   BORDERS
------------------------------------------ */
-
-[data-app-theme="dark"] [data-app-page-content] [class~="border-slate-200"],
-[data-app-theme="dark"] [data-app-page-content] [class~="border-slate-100"],
-[data-app-theme="dark"] [data-app-page-content] [class~="border-gray-200"],
-[data-app-theme="dark"] [data-app-page-content] [class~="border-gray-100"] {
-  border-color: #334155 !important;
-}
-
-/* -----------------------------------------
-   FORM CONTROLS
------------------------------------------ */
-
-[data-app-theme="dark"] [data-app-page-content] input,
-[data-app-theme="dark"] [data-app-page-content] textarea,
-[data-app-theme="dark"] [data-app-page-content] select {
-  background-color: #1e293b;
-  color: #f8fafc;
-  border-color: #475569;
-}
-
-[data-app-theme="dark"] [data-app-page-content] input::placeholder,
-[data-app-theme="dark"] [data-app-page-content] textarea::placeholder {
-  color: #94a3b8;
-}
-
-/* -----------------------------------------
-   BOTTOM NAVIGATION
-   Keep its independent styling.
------------------------------------------ */
-
-[data-app-theme="dark"] [data-app-shell] [data-app-bottom-nav="true"] {
-  background-color: rgba(15, 23, 42, 0.97) !important;
-  border-color: #334155 !important;
-  color: #cbd5e1;
-}
-
-[data-app-theme="dark"] [data-app-shell] [data-app-bottom-nav="true"] a {
-  color: #cbd5e1 !important;
-  -webkit-text-fill-color: #cbd5e1 !important;
-}
-
-[data-app-theme="dark"] [data-app-shell] [data-app-bottom-nav="true"] a.text-blue-900 {
-  color: #93c5fd !important;
-  -webkit-text-fill-color: #93c5fd !important;
-}
-
-/* -----------------------------------------
-   NOTIFICATION PANEL
------------------------------------------ */
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] {
-  background-color: #1e293b !important;
-  border-color: #475569 !important;
-  color: #e2e8f0;
-}
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] h2,
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] p {
-  color: #e2e8f0 !important;
-  -webkit-text-fill-color: #e2e8f0 !important;
-}
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="border-slate-100"],
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="border-slate-200"] {
-  border-color: #334155 !important;
-}
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="bg-white"] {
-  background-color: #1e293b !important;
-}
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="bg-slate-100"] {
-  background-color: #334155 !important;
-}
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] [class~="bg-blue-50"] {
-  background-color: #172554 !important;
-}
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell [role="dialog"] button:hover {
-  background-color: #334155;
-}
-
-[data-app-theme="dark"] [data-app-shell] .app-notification-bell > button {
-  background-color: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
-/* Academic Hub action links — white text in dark mode */
-[data-app-theme="dark"] [data-app-page-content] a:not([class*="bg-"]) {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-[data-app-theme="dark"] [data-app-page-content] a:not([class*="bg-"]) * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-/* Academic Hub CTA links */
-[data-app-theme="dark"] [data-app-page-content] .academic-dark-cta {
-  background-color: #334155 !important;
-  border-color: #64748b !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-[data-app-theme="dark"] [data-app-page-content] .academic-dark-cta:hover {
-  background-color: #475569 !important;
-}
-
-[data-app-theme="dark"] [data-app-page-content] .academic-dark-cta * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* ACADEMIC HUB CTA LINKS - DARK MODE */
-[data-app-theme="dark"] [data-app-page-content] a[class~="academic-dark-cta"][class~="bg-white"][class*="rounded-xl"] {
-  background-color: #334155 !important;
-  border-color: #64748b !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  transition: none !important;
-}
-
-[data-app-theme="dark"] [data-app-page-content] a[class~="academic-dark-cta"][class~="bg-white"][class*="rounded-xl"]:hover {
-  background-color: #475569 !important;
-}
-
-[data-app-theme="dark"] [data-app-page-content] a[class~="academic-dark-cta"][class~="bg-white"][class*="rounded-xl"] * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  transition: none !important;
-}
-
-
 /* Prevent accidental text selection throughout the mobile app. */
 [data-app-shell="true"],
 [data-app-shell="true"] * {
@@ -562,4 +313,388 @@ body {
     transform: none;
     opacity: 0;
   }
+}
+
+/* =========================================
+   DARK MODE VISIBILITY REFINEMENTS
+========================================= */
+
+/* Keep ordinary links visibly blue instead of forcing every link white. */
+[data-app-theme="dark"] [data-app-page-content] a:not([class*="bg-"]):not(.academic-dark-cta) {
+  color: #93c5fd !important;
+  -webkit-text-fill-color: #93c5fd !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] a:not([class*="bg-"]):not(.academic-dark-cta) * {
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+}
+
+/* Preserve readable blue labels and secondary text. */
+[data-app-theme="dark"] [data-app-page-content] [class*="text-blue-"]:not([class*="bg-"]) {
+  color: #93c5fd !important;
+  -webkit-text-fill-color: #93c5fd !important;
+}
+
+/* Improve notification preference feedback visibility. */
+[data-app-theme="dark"] [data-app-page-content] [role="status"] {
+  background-color: #064e3b !important;
+  color: #d1fae5 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] [role="alert"] {
+  background-color: #7f1d1d !important;
+  color: #fee2e2 !important;
+}
+
+/* Make preference controls easy to tap on mobile. */
+[data-app-theme="dark"] [data-app-page-content] input[type="checkbox"] {
+  accent-color: #60a5fa;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+/* =========================================
+   EVENT TICKET CONTENT - DARK MODE
+========================================= */
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card h1,
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card h2,
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card h3,
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card p,
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card span {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card .event-ticket-secondary {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card .event-ticket-warning {
+  background-color: #422006 !important;
+  border-color: #a16207 !important;
+  color: #fef3c7 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card .event-ticket-warning * {
+  color: #fef3c7 !important;
+  -webkit-text-fill-color: #fef3c7 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card .event-ticket-success {
+  background-color: #064e3b !important;
+  border-color: #047857 !important;
+  color: #d1fae5 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card .event-ticket-success * {
+  color: #d1fae5 !important;
+  -webkit-text-fill-color: #d1fae5 !important;
+}
+/* Event ticket warning and cancel button text colours */
+html body .ticket-warning-copy,
+html body .ticket-warning-copy * {
+  color: #713f12 !important;
+  -webkit-text-fill-color: #713f12 !important;
+  font-weight: 800 !important;
+}
+
+html body button.ticket-cancel-button,
+html body button.ticket-cancel-button * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card .ticket-warning-text {
+  color: #713f12 !important;
+  -webkit-text-fill-color: #713f12 !important;
+  font-weight: 800 !important;
+}
+
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card button.ticket-cancel-button,
+[data-app-theme="dark"] [data-app-page-content] .event-ticket-card button.ticket-cancel-button * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+/* Mobile app sizing: screens end with their content. */
+body:has([data-app-shell]),
+[data-app-shell],
+.app-theme-root {
+  min-height: 100dvh;
+}
+
+[data-app-swipe] {
+  min-height: 100dvh;
+}
+
+[data-app-swipe] main:not([data-guest-home]) {
+  min-height: 0;
+  padding-bottom: 1rem;
+}
+
+/* One clearance for the fixed bottom navigation. */
+[data-app-swipe] > div > section:not(:has([data-guest-home])) {
+  padding-bottom: calc(4rem + 1px + env(safe-area-inset-bottom));
+}
+
+/* ===== Dark theme: website, mobile app and admin ===== */
+:root[data-theme="dark"] {
+  --background: #0f172a;
+  --foreground: #e2e8f0;
+  --surface: #1e293b;
+  --surface-secondary: #273449;
+  --border: #334155;
+  --muted-foreground: #94a3b8;
+}
+[data-theme="dark"] .bg-slate-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-gray-50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: var(--background);
+}
+[data-theme="dark"] .bg-white:not(img):where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-white\/95:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: var(--surface);
+}
+[data-theme="dark"] .bg-slate-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-gray-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-slate-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-slate-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-slate-100:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-gray-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-slate-200:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-white:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: var(--surface-secondary);
+}
+[data-theme="dark"] .bg-blue-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-blue-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-blue-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-blue-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-blue-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-blue-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-blue-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-blue-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-blue-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-blue-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-blue-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-blue-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-blue-300);
+}
+[data-theme="dark"] .bg-green-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-green-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-green-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-green-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-green-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-green-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-green-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-green-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-green-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-green-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-green-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-green-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-green-300);
+}
+[data-theme="dark"] .bg-emerald-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-emerald-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-emerald-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-emerald-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-emerald-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-emerald-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-emerald-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-emerald-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-emerald-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-emerald-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-emerald-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-emerald-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-emerald-300);
+}
+[data-theme="dark"] .bg-red-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-red-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-red-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-red-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-red-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-red-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-red-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-red-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-red-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-red-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-red-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-red-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-red-300);
+}
+[data-theme="dark"] .bg-amber-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-amber-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-amber-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-amber-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-amber-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-amber-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-amber-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-amber-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-amber-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-amber-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-amber-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-amber-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-amber-300);
+}
+[data-theme="dark"] .bg-yellow-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-yellow-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-yellow-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-yellow-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-yellow-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-yellow-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-yellow-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-yellow-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-yellow-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-yellow-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-yellow-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-yellow-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-yellow-300);
+}
+[data-theme="dark"] .bg-purple-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-purple-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-purple-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-purple-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-purple-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-purple-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-purple-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-purple-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-purple-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-purple-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-purple-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-purple-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-purple-300);
+}
+[data-theme="dark"] .bg-indigo-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-indigo-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-indigo-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-indigo-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-indigo-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-indigo-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-indigo-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-indigo-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-indigo-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-indigo-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-indigo-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-indigo-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-indigo-300);
+}
+[data-theme="dark"] .bg-orange-50:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-orange-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .bg-orange-50\/50:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-orange-500) 16%, var(--surface));
+}
+[data-theme="dark"] .hover\:bg-orange-50:hover:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .hover\:bg-orange-100:hover:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: color-mix(in srgb, var(--color-orange-500) 28%, var(--surface));
+}
+[data-theme="dark"] .text-orange-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-orange-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-orange-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-orange-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-orange-950:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--color-orange-300);
+}
+[data-theme="dark"] .text-slate-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-slate-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-slate-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-slate-950:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-gray-700:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-gray-800:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-gray-900:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-gray-950:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-black:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-\[\#10264A\]:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-\[\#172B61\]:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--foreground);
+}
+[data-theme="dark"] .text-slate-500:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-slate-600:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-gray-500:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .text-gray-600:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--muted-foreground);
+}
+[data-theme="dark"] .border-slate-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-slate-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-slate-300:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-gray-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-gray-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-gray-300:where(:not([data-keep-light], [data-keep-light] *)) {
+  border-color: var(--border);
+}
+[data-theme="dark"] .border-blue-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-blue-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-green-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-green-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-emerald-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-emerald-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-red-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-red-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-amber-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-amber-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-yellow-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-yellow-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-purple-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-purple-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-indigo-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-indigo-200:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-orange-100:where(:not([data-keep-light], [data-keep-light] *)),
+[data-theme="dark"] .border-orange-200:where(:not([data-keep-light], [data-keep-light] *)) {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] :is(input, textarea, select):where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: var(--surface);
+  color: var(--foreground);
+  border-color: #475569;
+}
+
+[data-theme="dark"] :is(input, textarea):where(:not([data-keep-light], [data-keep-light] *))::placeholder {
+  color: var(--muted-foreground);
+}
+
+[data-theme="dark"] [data-app-bottom-nav] {
+  --color-blue-900: #93c5fd;
+  --color-gray-500: #cbd5e1;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] [data-app-bottom-nav] .text-blue-900 { color: #93c5fd; }
+[data-theme="dark"] [data-app-bottom-nav] .text-gray-500 { color: #cbd5e1; }
+
+[data-theme="dark"] .website-loading-screen { background: var(--background); }
+[data-theme="dark"] .website-skeleton-panel { background: var(--surface); border-color: var(--border); }
+[data-theme="dark"] .website-skeleton-shimmer { background: var(--surface-secondary); }
+[data-theme="dark"] .website-skeleton-shimmer::after { opacity: 0.12; }
+
+[data-theme="dark"] .text-\[\#102B5C\]:where(:not([data-keep-light], [data-keep-light] *)) {
+  color: var(--foreground);
+}
+
+[data-theme="dark"] .bg-\[\#F5F7FB\]:where(:not([data-keep-light], [data-keep-light] *)) {
+  background-color: var(--background);
 }

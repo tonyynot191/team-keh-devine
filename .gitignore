@@ -68,3 +68,9 @@ dist/
 src/prisma/*.notifications-backup
 .vercel
 .env*
+
+# Local backups and review files
+*.bak
+/backup-before-whatsapp-navigation/
+/session-changes-review.txt
+/files.txt

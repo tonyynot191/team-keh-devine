@@ -1,5 +1,8 @@
-﻿import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import PushListener from "./components/PushListener";
+import ThemeSync from "./components/ThemeSync";
+import { themeScript } from "./components/themeScript";
 import SiteChrome from "./components/SiteChrome";
 import SiteFooterVisibility from "./components/SiteFooterVisibility";
 import ServiceWorkerRegistration from "./components/ServiceWorkerRegistration";
@@ -40,7 +43,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-screen bg-slate-50 antialiased">
         <Suspense fallback={null}>
           <SiteChrome />
@@ -52,6 +58,8 @@ export default function RootLayout({
           <SiteFooterVisibility />
         </Suspense>
 
+        <ThemeSync />
+        <PushListener />
         <ServiceWorkerRegistration />
       </body>
     </html>

@@ -1,5 +1,7 @@
-
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import {
+  getAuthenticatedUser,
+  getAuthenticatedAppUser,
+} from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 
 const headers = {
@@ -19,6 +21,15 @@ const DEFAULT_PREFERENCES = {
 };
 
 type PreferenceKey = keyof typeof DEFAULT_PREFERENCES;
+
+async function getRequestUser(request: Request) {
+  const isApp =
+    request.headers.get("x-team-keh-client") === "app";
+
+  return isApp
+    ? getAuthenticatedAppUser()
+    : getAuthenticatedUser();
+}
 
 function validatePreferences(value: unknown): {
   valid: boolean;
@@ -54,19 +65,7 @@ function validatePreferences(value: unknown): {
   return { valid: true, updates };
 }
 
-function serializePreferences(
-  preferences: {
-    emailNotificationsEnabled: boolean;
-    pushNotificationsEnabled: boolean;
-    inAppNotificationsEnabled: boolean;
-    welcomeEmailsEnabled: boolean;
-    accountNotificationsEnabled: boolean;
-    eventNotificationsEnabled: boolean;
-    ticketNotificationsEnabled: boolean;
-    adminNotificationsEnabled: boolean;
-    maintenanceNotificationsEnabled: boolean;
-  }
-) {
+function serializePreferences(preferences: typeof DEFAULT_PREFERENCES) {
   return {
     emailNotificationsEnabled: preferences.emailNotificationsEnabled,
     pushNotificationsEnabled: preferences.pushNotificationsEnabled,
@@ -80,8 +79,8 @@ function serializePreferences(
   };
 }
 
-export async function GET() {
-  const user = await getAuthenticatedUser();
+export async function GET(request: Request) {
+  const user = await getRequestUser(request);
 
   if (!user) {
     return Response.json(
@@ -91,30 +90,32 @@ export async function GET() {
   }
 
   try {
-    const existing = await db.orm.public.UserNotificationPreference
+    let preferences = await db.orm.public.UserNotificationPreference
       .where({ userId: user.id })
       .first();
 
-    if (existing) {
-      return Response.json(
-        {
-          success: true,
-          preferences: serializePreferences(existing),
-        },
-        { headers }
-      );
+    if (!preferences) {
+      preferences = await db.orm.public.UserNotificationPreference.create({
+        userId: user.id,
+        updatedAt: new Date(),
+        ...DEFAULT_PREFERENCES,
+      });
     }
 
-    const created = await db.orm.public.UserNotificationPreference.create({
-      userId: user.id,
-        updatedAt: new Date(),
-      ...DEFAULT_PREFERENCES,
-    });
+    const setting = await db.orm.public.PlatformSetting
+      .where({ category: "NOTIFICATIONS" })
+      .first();
+    let platformPushEnabled = false;
+    try {
+      platformPushEnabled =
+        JSON.parse(setting?.value ?? "{}").pushNotificationsEnabled === true;
+    } catch {}
 
     return Response.json(
       {
         success: true,
-        preferences: serializePreferences(created),
+        platformPushEnabled,
+        preferences: serializePreferences(preferences),
       },
       { headers }
     );
@@ -122,14 +123,17 @@ export async function GET() {
     console.error("Notification preferences retrieval error:", error);
 
     return Response.json(
-      { success: false, message: "Unable to retrieve notification preferences." },
+      {
+        success: false,
+        message: "Unable to retrieve notification preferences.",
+      },
       { status: 500, headers }
     );
   }
 }
 
 export async function PUT(request: Request) {
-  const user = await getAuthenticatedUser();
+  const user = await getRequestUser(request);
 
   if (!user) {
     return Response.json(
@@ -157,7 +161,10 @@ export async function PUT(request: Request) {
       if (Object.keys(validation.updates).length > 0) {
         await db.orm.public.UserNotificationPreference
           .where({ userId: user.id })
-          .update(validation.updates);
+          .update({
+            ...validation.updates,
+            updatedAt: new Date(),
+          });
       }
     } else {
       await db.orm.public.UserNotificationPreference.create({
@@ -188,7 +195,10 @@ export async function PUT(request: Request) {
     console.error("Notification preferences save error:", error);
 
     return Response.json(
-      { success: false, message: "Unable to save notification preferences." },
+      {
+        success: false,
+        message: "Unable to save notification preferences.",
+      },
       { status: 500, headers }
     );
   }

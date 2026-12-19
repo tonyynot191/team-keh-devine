@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import ProfilePhoto from "../ProfilePhoto";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AppAppearanceSettings } from "../../AppThemeProvider";
 
@@ -14,15 +15,12 @@ type ProfileUser = {
 export default function ProfileSettingsPage() {
   const [user, setUser] = useState<ProfileUser | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
-  const [imageLoading, setImageLoading] = useState(false);
-  const [imageMessage, setImageMessage] = useState("");
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -41,7 +39,7 @@ export default function ProfileSettingsPage() {
           setUser(result.user);
         }
       } catch {
-        if (active) setImageMessage("Could not load your profile information.");
+        // The profile stays empty if it cannot load.
       } finally {
         if (active) setLoadingProfile(false);
       }
@@ -53,96 +51,6 @@ export default function ProfileSettingsPage() {
       active = false;
     };
   }, []);
-
-  async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setImageMessage("");
-
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/avif",
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-      setImageMessage("Choose a JPG, PNG, WEBP, or AVIF image.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setImageMessage("Your profile picture must be 5 MB or smaller.");
-      event.target.value = "";
-      return;
-    }
-
-    setImageLoading(true);
-
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const response = await fetch("/api/profile/image", {
-        method: "POST",
-        headers: {
-          "X-Team-Keh-Client": "app",
-        },
-        body: formData,
-      });
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Profile picture upload failed.");
-      }
-
-      setUser((previous) =>
-        previous
-          ? { ...previous, profileImageUrl: result.profileImageUrl }
-          : previous
-      );
-      setImageMessage("Profile picture updated successfully.");
-    } catch (error) {
-      setImageMessage(
-        error instanceof Error ? error.message : "Profile picture upload failed."
-      );
-    } finally {
-      setImageLoading(false);
-      event.target.value = "";
-    }
-  }
-
-  async function handleRemoveImage() {
-    setImageLoading(true);
-    setImageMessage("");
-
-    try {
-      const response = await fetch("/api/profile/image", {
-        method: "DELETE",
-        headers: {
-          "X-Team-Keh-Client": "app",
-        },
-      });
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Could not remove your profile picture.");
-      }
-
-      setUser((previous) =>
-        previous ? { ...previous, profileImageUrl: null } : previous
-      );
-      setImageMessage("Profile picture removed.");
-    } catch (error) {
-      setImageMessage(
-        error instanceof Error ? error.message : "Could not remove your profile picture."
-      );
-    } finally {
-      setImageLoading(false);
-    }
-  }
 
   async function handlePasswordChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -216,69 +124,24 @@ export default function ProfileSettingsPage() {
             This picture appears on your profile and in the app navigation.
           </p>
 
-          <div className="mt-5 flex items-center gap-4">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-2xl font-bold text-blue-800">
-              {user?.profileImageUrl ? (
-                <img
-                  src={user.profileImageUrl}
-                  alt="Your profile"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                initials
-              )}
-            </div>
-
-            <div className="min-w-0">
-              <p className="font-semibold">
-                {loadingProfile ? "Loading profile..." : user?.name || user?.username || "Your profile"}
-              </p>
-              <p className="break-all text-sm text-slate-500">
-                {user?.email || ""}
-              </p>
-            </div>
-          </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            onChange={handleImageChange}
-            className="hidden"
+          <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[#10264A] p-4 text-white">
+          <ProfilePhoto
+            key={user?.profileImageUrl ?? "none"}
+            name={user?.name || user?.username || "Student"}
+            imageUrl={user?.profileImageUrl ?? null}
+            className="h-20 w-20 text-2xl"
           />
-
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={imageLoading || loadingProfile}
-              onClick={() => fileInputRef.current?.click()}
-              className="rounded-xl bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {imageLoading ? "Please wait..." : "Upload picture"}
-            </button>
-
-            {user?.profileImageUrl && (
-              <button
-                type="button"
-                disabled={imageLoading}
-                onClick={handleRemoveImage}
-                className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60"
-              >
-                Remove picture
-              </button>
-            )}
-          </div>
-
-          <p className="mt-3 text-xs text-slate-500">
-            JPG, PNG, WEBP, or AVIF. Maximum file size: 5 MB.
-          </p>
-
-          {imageMessage && (
-            <p role="status" className="mt-3 text-sm text-slate-700">
-              {imageMessage}
+          <div className="min-w-0">
+            <p className="font-semibold">
+              {loadingProfile ? "Loading profile..." : user?.name || user?.username || "Your profile"}
             </p>
-          )}
-        </section>
+            <p className="break-all text-sm text-blue-100">{user?.email || ""}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-slate-500">
+          Tap your picture to change it. JPG, PNG, WEBP or AVIF.
+        </p>
+      </section>
 
         <AppAppearanceSettings />
 

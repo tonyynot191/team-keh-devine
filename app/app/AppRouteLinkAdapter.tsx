@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import type { ReactNode, MouseEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -27,10 +27,12 @@ export default function AppRouteLinkAdapter({
       "/contact": "/app/contact",
       "/academics": "/app/academics",
       "/events": "/app/events",
-      "/freshers-hub": "/app/services",
+      "/freshers-hub": "/app/services?section=freshers-hub",
+      "/accommodation": "/app/services?section=accommodation",
+      "/announcements": "/app/services?section=announcements",
       "/dashboard": "/app/profile",
       "/admin": "/app/admin",
-      "/dashboard/notifications": "/app/profile",
+      "/dashboard/notifications": "/app/notifications/settings",
     };
 
     const destination = mobileRoutes[href];

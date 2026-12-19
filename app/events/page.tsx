@@ -1,13 +1,13 @@
 import WebsiteLoadingSkeleton from "@/app/components/WebsiteLoadingSkeleton";
-
-import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { db } from "@/src/prisma/db";
 import { getEventsTicketingSettings } from "@/lib/events-ticketing-settings";
+import { eventPriceLabel } from "@/lib/event-price";
+import PublishedEventsList from "./PublishedEventsList";
 
 async function PublishedEvents({ basePath }: { basePath: string }) {
-    await connection();
+  await connection();
 
   const settings = await getEventsTicketingSettings();
 
@@ -34,69 +34,23 @@ async function PublishedEvents({ basePath }: { basePath: string }) {
         new Date(b.startDate).getTime()
     );
 
-  if (events.length === 0) {
-    return (
-      <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
-        <h3 className="text-xl font-semibold text-gray-900">
-          No upcoming events
-        </h3>
-        <p className="mt-2 text-gray-600">
-          Check back later for announcements about upcoming events.
-        </p>
-      </div>
-    );
-  }
+  const ticketTypes = await db.orm.public.TicketType.all();
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {events.map((event) => (
-        <article
-          key={event.id}
-          className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
-        >
-          <div className="p-6">
-            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-              {event.category}
-            </span>
-
-            <h3 className="mt-4 text-xl font-bold text-gray-900 dark:text-blue-300">
-              {event.title}
-            </h3>
-
-            <p className="mt-3 whitespace-pre-wrap text-gray-600 dark:text-blue-200">
-              {event.description.length > 180
-                ? `${event.description.slice(0, 180)}...`
-                : event.description}
-            </p>
-
-            <div className="mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600 dark:border-slate-700 dark:text-blue-200">
-              <p>
-                <strong className="text-gray-900 dark:text-blue-300">Venue:</strong>{" "}
-                {event.venue}
-              </p>
-
-              <p>
-                <strong className="text-gray-900 dark:text-blue-300">Starts:</strong>{" "}
-                {new Date(event.startDate).toLocaleString()}
-              </p>
-            </div>
-
-            <Link
-              href={`${basePath}/${event.id}`}
-              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-blue-900 px-5 py-3 font-semibold text-white transition hover:bg-blue-800"
-            >
-              View Event & Tickets â†’
-            </Link>
-          </div>
-        </article>
-      ))}
-    </div>
+    <PublishedEventsList
+      events={events.map((event) => ({ ...event, priceLabel: eventPriceLabel(ticketTypes, event.id, settings.ticketSalesEnabled) })) }
+      basePath={basePath}
+    />
   );
 }
 
-export default function EventsPage({ basePath = "/events" }: { basePath?: string }) {
+export default function EventsPage({
+  basePath = "/events",
+}: {
+  basePath?: string;
+}) {
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className={basePath.startsWith("/app") ? "bg-gray-50 pb-[calc(64px+env(safe-area-inset-bottom))]" : "min-h-screen bg-gray-50"}>
       <section className="bg-gradient-to-r from-blue-950 to-blue-800 px-6 py-20 text-white">
         <div className="mx-auto max-w-7xl">
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-200">
@@ -126,9 +80,7 @@ export default function EventsPage({ basePath = "/events" }: { basePath?: string
             </p>
           </div>
 
-          <Suspense
-            fallback={<WebsiteLoadingSkeleton />}
-          >
+          <Suspense fallback={<WebsiteLoadingSkeleton />}>
             <PublishedEvents basePath={basePath} />
           </Suspense>
         </div>
@@ -149,6 +101,5 @@ export default function EventsPage({ basePath = "/events" }: { basePath?: string
     </main>
   );
 }
-
 
 

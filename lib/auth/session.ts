@@ -55,7 +55,9 @@ export async function createSession(
 
   cookieStore.set(COOKIE_NAMES[platform], token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure:
+  process.env.NODE_ENV === "production" &&
+  process.env.AUTH_COOKIE_SECURE !== "false",
     sameSite: "lax",
     path: "/",
     expires: expiresAt,
@@ -165,7 +167,9 @@ export async function renewSession(
 
     cookieStore.set(cookieName, token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure:
+  process.env.NODE_ENV === "production" &&
+  process.env.AUTH_COOKIE_SECURE !== "false",
       sameSite: "lax",
       path: "/",
       expires: expiresAt,
