@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -46,7 +47,12 @@ export default function TicketOrderActions({
     try {
       const response = await fetch(
         `/api/ticket-orders/${orderId}/cancel`,
-        { method: "POST" }
+        {
+          method: "POST",
+          headers: {
+            "x-team-keh-client": window.location.pathname.startsWith("/app") ? "app" : "web",
+          },
+        }
       );
 
       const data = await response.json();
@@ -57,7 +63,9 @@ export default function TicketOrderActions({
         return;
       }
 
-      setMessage("Order cancelled successfully. Ticket spaces have been released.");
+      setMessage(
+        "Order cancelled successfully. Ticket spaces have been released."
+      );
       router.refresh();
     } catch {
       setMessage("A network error occurred. Please try again.");
@@ -66,20 +74,37 @@ export default function TicketOrderActions({
     }
   }
 
+  const cancelButton = (
+    <button
+      type="button"
+      onClick={cancelOrder}
+      disabled={cancelling || remaining === 0}
+      className="ticket-cancel-button mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm font-extrabold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+      style={{
+        color: "#ffffff",
+        WebkitTextFillColor: "#ffffff",
+        fontWeight: 800,
+      }}
+    >
+      {cancelling ? "Cancelling..." : "Cancel unpaid order"}
+    </button>
+  );
+
   if (remaining === null) {
     return (
       <div className="mt-4">
-        <button
-          type="button"
-          onClick={cancelOrder}
-          disabled={cancelling}
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-        >
-          {cancelling ? "Cancelling..." : "Cancel unpaid order"}
-        </button>
+        {cancelButton}
 
         {message && (
-          <p className="mt-2 text-sm text-slate-600">{message}</p>
+          <p
+            className="mt-2 text-sm font-bold"
+            style={{
+              color: "#334155",
+              WebkitTextFillColor: "#334155",
+            }}
+          >
+            {message}
+          </p>
         )}
       </div>
     );
@@ -89,29 +114,46 @@ export default function TicketOrderActions({
   const seconds = remaining % 60;
 
   return (
-    <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+    <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
       {remaining > 0 ? (
-        <p className="text-sm font-semibold text-amber-900">
+        <p
+          className="ticket-warning-text text-sm font-extrabold"
+          style={{
+            color: "#713f12",
+            WebkitTextFillColor: "#713f12",
+            fontWeight: 800,
+          }}
+        >
           Reservation expires in: {minutes}m {seconds}s
         </p>
       ) : (
-        <p className="text-sm font-semibold text-amber-900">
-          Reservation expired. Ticket availability will be released during expiry processing.
+        <p
+          className="ticket-warning-text text-sm font-extrabold"
+          style={{
+            color: "#713f12",
+            WebkitTextFillColor: "#713f12",
+            fontWeight: 800,
+          }}
+        >
+          Reservation expired. Ticket availability will be released during
+          expiry processing.
         </p>
       )}
 
-      <button
-        type="button"
-        onClick={cancelOrder}
-        disabled={cancelling || remaining === 0}
-        className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-      >
-        {cancelling ? "Cancelling..." : "Cancel unpaid order"}
-      </button>
+      {cancelButton}
 
       {message && (
-        <p className="mt-2 text-sm text-slate-700">{message}</p>
+        <p
+          className="mt-2 text-sm font-bold"
+          style={{
+            color: "#713f12",
+            WebkitTextFillColor: "#713f12",
+          }}
+        >
+          {message}
+        </p>
       )}
     </div>
   );
 }
+

@@ -41,6 +41,6 @@
                 ],
     "exclude":  [
                     "node_modules",
-                    "backups"
+                    "backups", "backup-before-whatsapp-navigation"
                 ]
 }

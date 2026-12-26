@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   getApps,
@@ -125,7 +125,7 @@ export async function registerBrowserForPush(
     throw new Error("Push notifications are not supported by this browser.");
   }
 
-  console.log("FCM SERVICE WORKER DIAGNOSTIC:", {
+  if (process.env.NODE_ENV !== "production") console.log("FCM SERVICE WORKER DIAGNOSTIC:", {
     registrationExists: !!registration,
     validRegistration:
       registration instanceof ServiceWorkerRegistration,

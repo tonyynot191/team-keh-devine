@@ -218,19 +218,33 @@ export default function FreshersHub() {
         </div>
       </section>
 
+      
       {/* OFFICIAL INFORMATION */}
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-7 sm:p-10">
+        <div className="rounded-2xl border-2 border-blue-200 bg-blue-50 p-7 sm:p-10 dark:border-slate-600 dark:bg-slate-900">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-950 text-2xl text-white">
-              ℹ️
-            </div>
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-950 text-white dark:bg-blue-700">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="h-7 w-7"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5" />
+    <path d="M12 7h.01" />
+  </svg>
+</div>
 
             <div>
-              <h2 className="text-2xl font-black text-blue-950 dark:text-blue-400">
+              <h2 className="text-2xl font-black text-blue-950 dark:text-white">
                 Important University Information
               </h2>
-              <p className="mt-4 max-w-3xl leading-8 text-slate-600 dark:text-slate-200">
+              <p className="mt-4 max-w-3xl font-medium leading-8 text-slate-800 dark:text-slate-100">
                 For official admission requirements, registration deadlines,
                 school fees and university policies, always verify information
                 through FUTMinna's official communication channels.
@@ -239,7 +253,7 @@ export default function FreshersHub() {
                 href="https://www.futminna.edu.ng/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-block text-sm font-extrabold text-blue-800 hover:underline dark:text-blue-400"
+                className="mt-6 inline-block text-sm font-extrabold text-blue-800 underline decoration-2 underline-offset-4 hover:text-blue-950 dark:text-sky-300 dark:hover:text-sky-200"
               >
                 Visit Official FUTMinna Website →
               </a>
@@ -247,6 +261,7 @@ export default function FreshersHub() {
           </div>
         </div>
       </section>
+
 
       {/* CONTACT */}
       <section className="bg-slate-50 px-5 py-20 text-center">

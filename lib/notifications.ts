@@ -270,6 +270,7 @@ export async function createNotification(
   const inAppAllowed =
     platformPreferences.inAppNotificationsEnabled !== false &&
     platformCategoryAllowed &&
+    userCategoryAllowed &&
     userPreferences?.inAppNotificationsEnabled !== false;
 
   const emailCategoryAllowed = welcomeEmail

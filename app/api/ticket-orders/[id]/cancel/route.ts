@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { Client } from "pg";
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 import { getEventsTicketingSettings } from "@/lib/events-ticketing-settings";
 import {
   createNotification,
@@ -73,7 +73,10 @@ export async function POST(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getAuthenticatedUser();
+  const user =
+    _request.headers.get("x-team-keh-client") === "app"
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
   if (!user) {
     return json({ error: "Authentication required." }, 401);

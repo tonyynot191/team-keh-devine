@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { db } from "@/src/prisma/db";
 import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
@@ -15,6 +15,18 @@ const ALLOWED_IMAGE_TYPES = new Set([
 const headers = {
   "Cache-Control": "no-store, private",
 };
+
+// The declared type can be faked, so check the file's first bytes.
+function looksLikeImage(bytes: Buffer) {
+  const hex = bytes.subarray(0, 12).toString("hex");
+  const text = bytes.subarray(0, 12).toString("latin1");
+  return (
+    hex.startsWith("ffd8ff") ||
+    hex.startsWith("89504e470d0a1a0a") ||
+    (text.startsWith("RIFF") && text.slice(8, 12) === "WEBP") ||
+    text.slice(4, 12) === "ftypavif"
+  );
+}
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers });
@@ -45,6 +57,7 @@ function uploadProfileImage(
       {
         folder: "team-keh-devine/profiles",
         resource_type: "image",
+        transformation: [{ width: 1024, height: 1024, crop: "limit" }],
         allowed_formats: ["jpg", "jpeg", "png", "webp", "avif"],
       },
       (error, result) => {
@@ -101,6 +114,9 @@ export async function POST(request: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (!looksLikeImage(buffer)) {
+      return json({ success: false, message: "That file is not a valid image." }, 400);
+    }
     const uploaded = await uploadProfileImage(buffer);
     uploadedPublicId = uploaded.public_id;
 

@@ -1,5 +1,7 @@
-﻿import EventsPage from "../../events/page";
+// This tab's screen is rendered by its parallel-route slot, so this page
+// returns nothing. Next.js reports that as a dropped segment; exempt only it.
+export const instant = false;
 
-export default function MobileEventsPage() {
-  return <EventsPage basePath="/app/events" />;
+export default function MobileEventsRoute() {
+  return null;
 }

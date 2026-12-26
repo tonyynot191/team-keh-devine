@@ -1,15 +1,7 @@
-﻿import DashboardPage from "../../dashboard/page";
-import AppRouteLinkAdapter from "../AppRouteLinkAdapter";
+// This tab's screen is rendered by its parallel-route slot, so this page
+// returns nothing. Next.js reports that as a dropped segment; exempt only it.
+export const instant = false;
 
-export default function MobileProfilePage() {
-  return (
-    <AppRouteLinkAdapter>
-      <DashboardPage
-        loginPath="/app/login"
-        showLoadingFallback={false}
-        showMobileSettingsLink
-        sessionPlatform="APP"
-      />
-    </AppRouteLinkAdapter>
-  );
+export default function MobileProfileRoute() {
+  return null;
 }

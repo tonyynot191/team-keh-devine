@@ -1,5 +1,5 @@
 
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedUser, getAuthenticatedAppUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 
 const headers = {
@@ -14,7 +14,10 @@ export async function PATCH(
   request: Request,
   context: RouteContext
 ) {
-  const user = await getAuthenticatedUser();
+  const user =
+    request.headers.get("x-team-keh-client") === "app"
+      ? await getAuthenticatedAppUser()
+      : await getAuthenticatedUser();
 
   if (!user) {
     return Response.json(

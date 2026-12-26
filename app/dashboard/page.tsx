@@ -8,15 +8,8 @@ import { connection } from "next/server";
 import TicketQr from "./TicketQr";
 import TicketOrderActions from "./TicketOrderActions";
 import { Settings } from "lucide-react";
-
-function formatPrice(priceKobo: number) {
-  if (priceKobo === 0) return "Free";
-
-  return `?${(priceKobo / 100).toLocaleString("en-NG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
+import { formatNaira } from "@/lib/format-naira";
+import { loadStudentOrders } from "@/lib/profile-data";
 
 function formatDate(value: Date | string) {
   return new Date(value).toLocaleString("en-NG", {
@@ -29,99 +22,40 @@ async function ProtectedDashboard({
   loginPath = "/login",
   showMobileSettingsLink = false,
   sessionPlatform = "WEB",
+  preview = false,
 }: {
   loginPath?: string;
   showMobileSettingsLink?: boolean;
   sessionPlatform?: "WEB" | "APP";
+  preview?: boolean;
 }) {
   await connection();
 
   const session = await verifySession(sessionPlatform);
 
-  if (!session) redirect(loginPath);
+  if (!session) {
+  if (preview) return <div className="bg-slate-50" />;
+  redirect(loginPath);
+}
 
   const user = await db.orm.public.User
     .where({ id: session.userId })
     .first();
 
-  if (!user || !user.isActive) redirect(loginPath);
+  if (!user || !user.isActive) {
+  if (preview) return <div className="bg-slate-50" />;
+  redirect(loginPath);
+}
 
   const websites = await db.orm.public.Website
     .where({ ownerId: user.id })
     .all();
 
-  let studentOrders: Array<{
-    id: number;
-    orderNumber: string;
-    totalAmountKobo: number;
-    status: string;
-    paymentStatus: string;
-    createdAt: Date;
-    expiresAt: Date | null;
-    eventTitle: string;
-    tickets: Array<{
-      id: number;
-      ticketNumber: string;
-      qrToken: string;
-      status: string;
-      ticketTypeName: string;
-    }>;
-  }> = [];
-
-  if (user.role === "STUDENT") {
-    const [allOrders, allTickets, allEvents, allTicketTypes] =
-      await Promise.all([
-        db.orm.public.TicketOrder.all(),
-        db.orm.public.EventTicket.all(),
-        db.orm.public.Event.all(),
-        db.orm.public.TicketType.all(),
-      ]);
-
-    const userOrders = allOrders
-      .filter((order) => order.userId === user.id)
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() -
-          new Date(a.createdAt).getTime()
-      );
-
-    studentOrders = userOrders.map((order) => {
-      const event = allEvents.find(
-        (item) => item.id === order.eventId
-      );
-
-      const orderTickets = allTickets
-        .filter((ticket) => ticket.orderId === order.id)
-        .map((ticket) => {
-          const ticketType = allTicketTypes.find(
-            (item) => item.id === ticket.ticketTypeId
-          );
-
-          return {
-            id: ticket.id,
-            ticketNumber: ticket.ticketNumber,
-            qrToken: ticket.qrToken,
-            status: ticket.status,
-            ticketTypeName: ticketType?.name || "Event Ticket",
-          };
-        });
-
-      return {
-        id: order.id,
-        orderNumber: order.orderNumber,
-        totalAmountKobo: order.totalAmountKobo,
-        status: order.status,
-        paymentStatus: order.paymentStatus,
-        createdAt: order.createdAt,
-        expiresAt: order.expiresAt,
-        eventTitle: event?.title || "Event",
-        tickets: orderTickets,
-      };
-    });
-  }
+  const studentOrders =
+    user.role === "STUDENT" ? await loadStudentOrders(user.id) : [];
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 pb-24">
+    <main className={showMobileSettingsLink ? "bg-slate-50 p-6 pb-[calc(64px+env(safe-area-inset-bottom))]" : "min-h-screen bg-slate-50 p-6 pb-24"}>
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -231,7 +165,7 @@ async function ProtectedDashboard({
 
                       <div className="text-right">
                         <p className="font-bold text-slate-900">
-                          {formatPrice(order.totalAmountKobo)}
+                          {formatNaira(order.totalAmountKobo)}
                         </p>
 
                         <span
@@ -280,7 +214,7 @@ async function ProtectedDashboard({
                               ticketNumber={ticket.ticketNumber}
                             />
                           ) : (
-                            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+                            <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-bold leading-6 text-amber-900">
                               This ticket is not yet confirmed. Its entry QR
                               code will become available after payment
                               verification.
@@ -328,7 +262,7 @@ async function ProtectedDashboard({
             </div>
 
             <span className="font-semibold text-blue-700">
-              Manage ?
+              Manage →
             </span>
           </a>
         </section>
@@ -370,28 +304,27 @@ export default function DashboardPage({
   showLoadingFallback = true,
   showMobileSettingsLink = false,
   sessionPlatform = "WEB",
+  preview = false,
 }: {
   loginPath?: string;
   showLoadingFallback?: boolean;
   showMobileSettingsLink?: boolean;
   sessionPlatform?: "WEB" | "APP";
+  preview?: boolean;
 }) {
   return (
     <Suspense
-      fallback={<WebsiteLoadingSkeleton />}
+      fallback={showLoadingFallback ? <WebsiteLoadingSkeleton /> : null}
     >
       <ProtectedDashboard
-  loginPath={loginPath}
-  showMobileSettingsLink={showMobileSettingsLink}
-  sessionPlatform={sessionPlatform}
-/>
+        loginPath={loginPath}
+        showMobileSettingsLink={showMobileSettingsLink}
+        sessionPlatform={sessionPlatform}
+        preview={preview}
+      />
     </Suspense>
   );
 }
-
-
-
-
 
 
 

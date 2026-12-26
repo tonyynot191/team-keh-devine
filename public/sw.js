@@ -1,4 +1,4 @@
-﻿
+
 const CACHE_NAME = "team-keh-devine-static-v5";
 const OFFLINE_URL = "/offline.html";
 
@@ -27,6 +27,16 @@ self.addEventListener("notificationclick", (event) => {
       type: "window",
       includeUncontrolled: true,
     }).then(async (clients) => {
+      // Someone using the mobile app stays in the mobile app.
+      if (clients.some((c) => new URL(c.url).pathname.startsWith("/app"))) {
+        if (link.startsWith("/events")) destination.pathname = `/app${destination.pathname}`;
+        if (link === "/announcements") {
+          destination.pathname = "/app/services";
+          destination.search = "?section=announcements";
+        }
+        if (link === "/dashboard") destination.pathname = "/app/profile";
+        if (link === "/dashboard/notifications") destination.pathname = "/app/notifications/settings";
+      }
       for (const client of clients) {
         if ("focus" in client) {
           await client.navigate(destination.href);
