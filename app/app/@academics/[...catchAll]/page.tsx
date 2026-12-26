@@ -3,6 +3,11 @@ import ScreenError from "../../ScreenError";
 import MobileAcademicsScreen from "../../MobileAcademicsScreen";
 import AppRouteLinkAdapter from "../../AppRouteLinkAdapter";
 
+// On secondary routes such as /app/notifications/settings the layout shows only
+// `children`, so this slot is intentionally not rendered. Next.js reports that
+// as a dropped segment, so only these slot pages are exempt from validation.
+export const instant = false;
+
 type Params = Promise<{ catchAll: string[] }>;
 const tabs = ["academics", "events", "services", "profile"];
 

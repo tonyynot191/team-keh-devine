@@ -2,6 +2,24 @@
 
 import { registerBrowserForPush } from "@/lib/push/firebase-client";
 
+// How many browsers this account has registered for push.
+export async function countActiveDevices(appMode = false): Promise<number | null> {
+  try {
+    const response = await fetch("/api/notifications/devices", {
+      cache: "no-store",
+      headers: appMode ? { "x-team-keh-client": "app" } : {},
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.success || !Array.isArray(data.devices)) return null;
+    return (data.devices as Array<{ platform: string; isActive: boolean }>).filter(
+      (device) => device?.platform === "WEB" && device.isActive
+    ).length;
+  } catch {
+    // Network or fetch failure: the registration state is simply unknown.
+    return null;
+  }
+}
+
 // Call only from a button press: it asks permission and turns push on.
 export async function enablePush(appMode = false) {
   if (!("Notification" in window) || !("serviceWorker" in navigator)) {

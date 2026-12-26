@@ -191,20 +191,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // Do not silently merge two separate device records.
-    if (
-      tokenDevice &&
-      fidDevice &&
-      tokenDevice.id !== fidDevice.id
-    ) {
-      return Response.json(
-        {
-          success: false,
-          message:
-            "The FCM token and installation ID belong to different device records. Please contact the administrator.",
-        },
-        { status: 409, headers }
-      );
+    // The token and the installation ID point at two different records.
+    if (tokenDevice && fidDevice && tokenDevice.id !== fidDevice.id) {
+      if (tokenDevice.userId !== user.id || fidDevice.userId !== user.id) {
+        return Response.json(
+          {
+            success: false,
+            message:
+              "This device is registered under another account. Sign in to that account and turn off push there first.",
+          },
+          { status: 409, headers }
+        );
+      }
+
+      // Same account, same browser: an older version saved the token and the
+      // installation ID separately. Keep the token record, retire the duplicate.
+      await db.orm.public.NotificationDevice
+        .where({ id: fidDevice.id })
+        .update({ fid: null, isActive: false });
     }
 
     const existing = tokenDevice ?? fidDevice;

@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { enablePush } from "@/lib/push/enable-push";
+import { countActiveDevices, enablePush } from "@/lib/push/enable-push";
 
 type Preferences = {
   emailNotificationsEnabled: boolean;
@@ -123,6 +123,20 @@ export default function NotificationPreferences() {
   const [notice, setNotice] = useState("");
   const [pushError, setPushError] = useState("");
   const [pushNotice, setPushNotice] = useState("");
+
+  // Show the real registration state after a refresh, not only after a click.
+  useEffect(() => {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    let cancelled = false;
+    void countActiveDevices().then((count) => {
+      // null means the check failed, so keep the current state.
+      if (cancelled || count === null) return;
+      setPushRegistered(count > 0);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const loadPreferences = useCallback(async () => {
     setLoading(true);
