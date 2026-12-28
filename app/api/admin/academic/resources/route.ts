@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedAppUser, getAuthenticatedUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 
 const headers = { "Cache-Control": "no-store, private" };
 const CATEGORIES = new Set(["LECTURE_MATERIAL", "PAST_QUESTION", "STUDY_GUIDE", "REFERENCE", "OTHER"]);
 
 async function admin() {
-  const user = await getAuthenticatedUser();
+  const user = (await getAuthenticatedAppUser()) ?? (await getAuthenticatedUser());
   if (!user) return { user: null, status: 401 };
   if (user.role !== "ADMIN") return { user: null, status: 403 };
   return { user, status: 200 };

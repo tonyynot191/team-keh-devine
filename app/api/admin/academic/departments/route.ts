@@ -1,11 +1,11 @@
 
-import { getAuthenticatedUser } from "@/lib/auth/permissions";
+import { getAuthenticatedAppUser, getAuthenticatedUser } from "@/lib/auth/permissions";
 import { db } from "@/src/prisma/db";
 
 const headers = { "Cache-Control": "no-store, private" };
 
 async function authorizeAdmin() {
-  const user = await getAuthenticatedUser();
+  const user = (await getAuthenticatedAppUser()) ?? (await getAuthenticatedUser());
 
   if (!user) {
     return { authorized: false as const, status: 401 };

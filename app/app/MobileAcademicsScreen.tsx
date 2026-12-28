@@ -19,9 +19,9 @@ const academicCategories = [
     icon: "📝",
     title: "CBT Practice",
     description:
-      "Explore revision resources while interactive CBT practice is being prepared.",
+      "Open interactive CBT practice and test your understanding.",
     tag: "Exam Preparation",
-    href: "#examinations",
+    href: "/app/cbt",
   },
   {
     icon: "🎓",
@@ -186,7 +186,7 @@ export default function AcademicsPage() {
 
                   {[
                     ["📚", "Learning Materials", "Explore academic resources"],
-                    ["📝", "CBT Practice", "Interactive tests coming soon"],
+                    ["📝", "CBT Practice", "Open interactive practice tests"],
                     ["🎯", "Study Support", "Build better study habits"],
                   ].map(([icon, title, description]) => (
 
@@ -434,8 +434,8 @@ export default function AcademicsPage() {
 
               <p className="mt-6 leading-8 text-blue-100/75">
                 Browse published past questions and study guides in the resource
-                library. Interactive CBT practice tests are not available yet;
-                they will be introduced separately when that feature is ready.
+                library, or open interactive CBT practice to test your
+                understanding and prepare for examinations.
               </p>
 
               <Link

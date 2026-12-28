@@ -81,29 +81,29 @@ async function AdminContent() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:items-center">
             <Link
               href="/admin/cbt"
-              className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-indigo-600 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-indigo-700 sm:px-4"
             >
               CBT Management
             </Link>
             <Link
               href="/admin/academics"
-              className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-blue-700 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-blue-800 sm:px-4"
             >
               Academic Management
             </Link>
             <Link
               href="/dashboard"
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex min-h-11 min-w-0 items-center justify-center rounded-xl border border-slate-200 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:px-4"
             >
               User Dashboard
             </Link>
-            <form action="/api/auth/logout" method="POST">
+            <form action="/api/auth/logout" method="POST" className="w-full sm:w-auto">
               <button
                 type="submit"
-                className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                className="min-h-11 w-full rounded-xl bg-red-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-700 sm:w-auto sm:px-4"
               >
                 Logout
               </button>
