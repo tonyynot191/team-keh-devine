@@ -2,6 +2,7 @@
 "use client";
 
 import ThemeSelect from "./ThemeSelect";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -40,9 +41,13 @@ export default function SiteFooter() {
         <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-xl font-black text-[#102B5C]">
-                TK
-              </div>
+              <Image
+                src="/team-keh-devine-logo-white.png"
+                alt=""
+                width={48}
+                height={48}
+                className="h-12 w-12 object-contain"
+              />
               <span className="text-xl font-extrabold tracking-tight">
                 Team Keh & Devine
               </span>

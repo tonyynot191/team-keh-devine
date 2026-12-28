@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import NotificationBell from "@/app/components/NotificationBell";
@@ -73,12 +74,22 @@ useEffect(() => {
           className="group flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3"
           aria-label="Team Keh and Devine homepage"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#10264A] shadow-md transition duration-300 group-hover:scale-105 group-hover:shadow-lg sm:h-12 sm:w-12">
-            <span className="text-lg font-black tracking-tight text-white">
-              TK
-            </span>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center transition duration-300 group-hover:scale-105 sm:h-12 sm:w-12">
+            <Image
+              src="/team-keh-devine-logo-navy.png"
+              alt="Team Keh & Devine"
+              width={48}
+              height={48}
+              className="h-full w-full object-contain dark:hidden"
+            />
+            <Image
+              src="/team-keh-devine-logo-white.png"
+              alt="Team Keh & Devine"
+              width={48}
+              height={48}
+              className="hidden h-full w-full object-contain dark:block"
+            />
           </div>
-
           <div className="min-w-0">
             <p className="whitespace-nowrap text-[13px] font-black tracking-tight text-[#10264A] sm:text-[15px]">
               TEAM KEH <span className="text-blue-700">& DEVINE</span>

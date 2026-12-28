@@ -204,12 +204,12 @@ export default function MobileAppHome({
 
             <div className="relative">
               <Image
-                src="/team-keh-devine-logo.png"
+                src="/team-keh-devine-logo-white.png"
                 alt="Team Keh & Devine"
                 width={56}
                 height={56}
                 priority
-                className="h-14 w-14 rounded-2xl bg-white p-1 object-contain shadow-lg"
+                className="h-14 w-14 object-contain"
               />
 
               <p className="mt-4 text-sm font-bold tracking-[0.2em] text-blue-200">
@@ -288,12 +288,12 @@ export default function MobileAppHome({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Image
-                    src="/team-keh-devine-logo.png"
+                    src="/team-keh-devine-logo-white.png"
                     alt="Team Keh & Devine"
                     width={44}
                     height={44}
                     priority
-                    className="h-11 w-11 rounded-xl bg-white p-1 object-contain"
+                    className="h-11 w-11 object-contain"
                   />
 
                   <div>

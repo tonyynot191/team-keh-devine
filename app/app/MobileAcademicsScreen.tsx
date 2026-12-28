@@ -2,6 +2,9 @@
 
 
 import Link from "next/link";
+import { Suspense } from "react";
+import CoursesExplorer from "@/components/academics/CoursesExplorer";
+import AcademicResourceLibrary from "@/components/academics/AcademicResourceLibrary";
 
 const academicCategories = [
   {
@@ -10,13 +13,13 @@ const academicCategories = [
     description:
       "Access organised lecture notes, learning materials and useful academic resources.",
     tag: "Learning Resources",
-    href: "#resources",
+    href: "/app/academics?category=LECTURE_MATERIAL#resource-library",
   },
   {
     icon: "📝",
     title: "CBT Practice",
     description:
-      "Prepare for computer-based examinations with practice questions and revision exercises.",
+      "Explore revision resources while interactive CBT practice is being prepared.",
     tag: "Exam Preparation",
     href: "#examinations",
   },
@@ -24,25 +27,25 @@ const academicCategories = [
     icon: "🎓",
     title: "Courses & Departments",
     description:
-      "Explore academic information and resources arranged around courses, departments and levels.",
+      "Find learning materials using department, course and academic-level filters.",
     tag: "Academic Information",
-    href: "#departments",
+    href: "#courses",
   },
   {
     icon: "📖",
     title: "Study Guides",
     description:
-      "Discover study techniques, revision guidance and resources to improve your learning.",
+      "Browse published study guides and learning resources shared by the academic team.",
     tag: "Study Support",
-    href: "#study-support",
+    href: "/app/academics?category=STUDY_GUIDE#resource-library",
   },
   {
     icon: "📋",
     title: "Past Questions",
     description:
-      "Find revision materials and past examination questions when made available by our team.",
+      "Browse published past-question resources for revision and exam preparation.",
     tag: "Revision",
-    href: "#examinations",
+    href: "/app/academics?category=PAST_QUESTION#resource-library",
   },
   {
     icon: "📅",
@@ -183,7 +186,7 @@ export default function AcademicsPage() {
 
                   {[
                     ["📚", "Learning Materials", "Explore academic resources"],
-                    ["📝", "CBT Preparation", "Practise and revise"],
+                    ["📝", "CBT Practice", "Interactive tests coming soon"],
                     ["🎯", "Study Support", "Build better study habits"],
                   ].map(([icon, title, description]) => (
 
@@ -315,6 +318,24 @@ export default function AcademicsPage() {
         </div>
       </section>
 
+      <CoursesExplorer basePath="/app/academics" />
+      <Suspense
+        fallback={
+          <div className="bg-slate-50 px-5 py-20 lg:px-8">
+            <div className="mx-auto max-w-7xl text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[3px] text-blue-700">
+                Student resource library
+              </p>
+              <p className="mt-3 text-sm font-semibold text-slate-500">
+                Loading academic resources…
+              </p>
+            </div>
+          </div>
+        }
+      >
+        <AcademicResourceLibrary />
+      </Suspense>
+
       {/* DEPARTMENTS SECTION */}
       <section
         id="departments"
@@ -334,22 +355,29 @@ export default function AcademicsPage() {
             </h2>
 
             <p className="mt-6 leading-8 text-slate-600">
-              Academic resources are most useful when they are easy
-              to find. Our planned academic library will organise
-              materials by department, course and academic level.
+              The student resource library is live. You can narrow published
+              materials by department, course, academic level and semester.
             </p>
 
             <p className="mt-4 leading-8 text-slate-600">
-              This will help students find relevant learning materials
-              without having to search through unrelated content.
+              If a course or resource is missing, let the academic team know
+              so it can be reviewed and added.
             </p>
 
-            <Link
-              href="/contact"
-              className="mt-8 inline-flex rounded-xl bg-blue-900 px-7 py-4 text-sm font-bold text-white transition hover:bg-blue-800"
-            >
-              Request a Resource →
-            </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="#resource-library"
+                className="inline-flex rounded-xl bg-blue-900 px-7 py-4 text-sm font-bold text-white transition hover:bg-blue-800"
+              >
+                Browse Course Resources →
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex rounded-xl border border-blue-200 px-7 py-4 text-sm font-bold text-blue-900 transition hover:bg-blue-50"
+              >
+                Request a Resource
+              </Link>
+            </div>
 
           </div>
 
@@ -405,17 +433,16 @@ export default function AcademicsPage() {
               </h2>
 
               <p className="mt-6 leading-8 text-blue-100/75">
-                Build your understanding through revision, practice
-                questions and structured study sessions. Our planned
-                examination preparation resources will support your
-                learning journey.
+                Browse published past questions and study guides in the resource
+                library. Interactive CBT practice tests are not available yet;
+                they will be introduced separately when that feature is ready.
               </p>
 
               <Link
-                href="/contact"
+                href="/app/academics?category=PAST_QUESTION#resource-library"
                 className="academic-dark-cta mt-8 inline-flex rounded-xl bg-white px-7 py-4 text-sm font-extrabold text-blue-950 transition hover:bg-blue-50"
               >
-                Enquire About CBT Resources →
+                Browse Past Questions →
               </Link>
 
             </div>

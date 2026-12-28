@@ -83,6 +83,18 @@ async function AdminContent() {
 
           <div className="flex items-center gap-3">
             <Link
+              href="/admin/cbt"
+              className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              CBT Management
+            </Link>
+            <Link
+              href="/admin/academics"
+              className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+            >
+              Academic Management
+            </Link>
+            <Link
               href="/dashboard"
               className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
