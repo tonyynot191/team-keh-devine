@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "academic:migrate": "node scripts/academic-phase1-migrate.cjs"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

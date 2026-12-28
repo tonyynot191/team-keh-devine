@@ -1,4 +1,3 @@
-
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
@@ -10,6 +9,9 @@ model AcademicLevel {
   sortOrder Int                    @default(0)
   createdAt DateTime(precision: 6) @default(now())
   updatedAt DateTime(precision: 6) @default(now())
+  academicResources AcademicResource[]
+  cbtQuestions CBTQuestion[]
+  cbtExams     CBTExam[]
 }
 
 model User {
@@ -34,6 +36,12 @@ model User {
   userNotificationPreference UserNotificationPreference?
   userSessions               UserSession[]
   websites                   Website[]
+  academicResources          AcademicResource[]
+  cbtQuestionsCreated     CBTQuestion[]    @relation("CBTQuestionCreatedBy")
+  cbtExamsCreated         CBTExam[]        @relation("CBTExamCreatedBy")
+  cbtAttempts             CBTAttempt[]
+  cbtAccessGrantsReceived CBTAccessGrant[] @relation("CBTGrantRecipient")
+  cbtAccessGrantsGiven    CBTAccessGrant[] @relation("CBTGrantAdministrator")
 }
 
 model Accommodation {
@@ -64,7 +72,7 @@ model Accommodation {
 }
 
 model BusinessAd {
-  id           Int       @id(map: "BusinessAd_pkey") @default(autoincrement())
+  id           Int                           @id(map: "BusinessAd_pkey") @default(autoincrement())
   businessName String
   title        String
   category     String
@@ -73,19 +81,19 @@ model BusinessAd {
   targetUrl    String?
   contactPhone String?
   contactEmail String?
-  status       String    @default("DRAFT")
-  sortOrder    Int       @default(0)
-  startsAt     DateTime?
-  endsAt       DateTime?
-  approvedAt   DateTime?
-  publishedAt  DateTime?
+  status       String                        @default("DRAFT")
+  sortOrder    Int                           @default(0)
+  startsAt     DateTime(storage: timestamp)?
+  endsAt       DateTime(storage: timestamp)?
+  approvedAt   DateTime(storage: timestamp)?
+  publishedAt  DateTime(storage: timestamp)?
   createdById  Int?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @default(now())
-  createdBy    User?     @relation(fields: [createdById], references: [id], map: "BusinessAd_createdById_fkey")
+  createdAt    DateTime(storage: timestamp)  @default(now())
+  updatedAt    DateTime(storage: timestamp)  @default(now())
+  createdBy    User?                         @relation(fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "BusinessAd_createdById_fkey")
 
-  @@index([status, sortOrder], map: "BusinessAd_status_sortOrder_idx")
   @@index([createdById], map: "BusinessAd_createdById_idx")
+  @@index([status, sortOrder], map: "BusinessAd_status_sortOrder_idx")
 }
 
 model ActivityLog {
@@ -128,6 +136,7 @@ model Department {
   createdAt   DateTime(precision: 6) @default(now())
   updatedAt   DateTime(precision: 6) @default(now())
   courses     Course[]
+  academicResources AcademicResource[]
 }
 
 model Course {
@@ -142,8 +151,12 @@ model Course {
   createdAt    DateTime(precision: 6) @default(now())
   updatedAt    DateTime(precision: 6) @default(now())
   department   Department             @relation(fields: [departmentId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Course_departmentId_fkey")
+  academicResources AcademicResource[]
 
   @@index([departmentId], map: "Course_departmentId_idx")
+  cbtTopics    CBTTopic[]
+  cbtQuestions CBTQuestion[]
+  cbtExams     CBTExam[]
 }
 
 model Event {
@@ -435,5 +448,215 @@ model WebsiteSection {
   page      WebsitePage @relation(fields: [pageId], references: [id], map: "WebsiteSection_pageId_fkey")
 
   @@index([pageId], name: "WebsiteSection_pageId_idx")
+}
+
+
+
+model AcademicResource {
+  id              Int            @id(map: "AcademicResource_pkey") @default(autoincrement())
+  title           String
+  slug            String         @unique(map: "AcademicResource_slug_key")
+  description     String?
+  category        String
+  fileUrl         String
+  fileName        String?
+  mimeType        String?
+  fileSizeBytes   Int?
+  accessLevel     String         @default("FREE")
+  status          String         @default("DRAFT")
+  departmentId    Int?
+  courseId        Int?
+  academicLevelId Int?
+  semester        Int?
+  sortOrder       Int            @default(0)
+  publishedAt     DateTime?
+  createdById     Int?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @default(now())
+  academicLevel   AcademicLevel? @relation(fields: [academicLevelId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "AcademicResource_academicLevelId_fkey")
+  course          Course?        @relation(fields: [courseId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "AcademicResource_courseId_fkey")
+  createdBy       User?          @relation(fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "AcademicResource_createdById_fkey", index: false)
+  department      Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "AcademicResource_departmentId_fkey")
+
+  @@index([academicLevelId], map: "AcademicResource_academicLevelId_idx")
+  @@index([courseId], map: "AcademicResource_courseId_idx")
+  @@index([departmentId], map: "AcademicResource_departmentId_idx")
+  @@index([status, accessLevel, sortOrder], map: "AcademicResource_status_accessLevel_sortOrder_idx")
+  @@check(expression: sql`("accessLevel" = ANY (ARRAY['FREE'::text, 'PREMIUM'::text]))`, map: "AcademicResource_accessLevel_check")
+  @@check(expression: sql`(("fileSizeBytes" IS NULL) OR ("fileSizeBytes" >= 0))`, map: "AcademicResource_fileSizeBytes_check")
+  @@check(expression: sql`((semester IS NULL) OR ((semester >= 1) AND (semester <= 3)))`, map: "AcademicResource_semester_check")
+  @@check(expression: sql`("sortOrder" >= 0)`, map: "AcademicResource_sortOrder_check")
+  @@check(expression: sql`(status = ANY (ARRAY['DRAFT'::text, 'PUBLISHED'::text, 'ARCHIVED'::text]))`, map: "AcademicResource_status_check")
+}
+// Team Keh & Devine CBT Practice â€” Phase 3A
+model CBTTopic {
+  id          Int          @id @default(autoincrement())
+  courseId    Int
+  name        String
+  slug        String
+  description String?
+  sortOrder   Int          @default(0)
+  status      String       @default("ACTIVE")
+  createdAt   DateTime(precision: 3) @default(now())
+  updatedAt   DateTime(precision: 3) @default(now())
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  questions   CBTQuestion[]
+
+  @@unique([courseId, slug])
+  @@index([courseId, status, sortOrder])
+}
+
+model CBTQuestion {
+  id              Int             @id @default(autoincrement())
+  courseId        Int
+  topicId         Int?
+  academicLevelId Int?
+  semester        Int?
+  questionText    String
+  imageUrl        String?
+  explanation     String?
+  difficulty      String          @default("MEDIUM")
+  status          String          @default("DRAFT")
+  createdById     Int?
+  createdAt       DateTime(precision: 3) @default(now())
+  updatedAt       DateTime(precision: 3) @default(now())
+  course          Course          @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  topic           CBTTopic?       @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  academicLevel   AcademicLevel?  @relation(fields: [academicLevelId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy       User?           @relation("CBTQuestionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  options         CBTOption[]
+  examQuestions   CBTExamQuestion[]
+  attemptQuestions CBTAttemptQuestion[]
+
+  @@index([courseId, status, difficulty])
+  @@index([topicId])
+  @@index([academicLevelId])
+  @@index([createdById])
+}
+
+model CBTOption {
+  id         Int         @id @default(autoincrement())
+  questionId Int
+  optionKey  String
+  optionText String
+  sortOrder  Int         @default(0)
+  isCorrect  Boolean     @default(false)
+  createdAt  DateTime(precision: 3) @default(now())
+  updatedAt  DateTime(precision: 3) @default(now())
+  question   CBTQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([questionId, optionKey])
+  @@index([questionId, sortOrder])
+}
+
+model CBTExam {
+  id                Int               @id @default(autoincrement())
+  courseId          Int
+  academicLevelId   Int?
+  semester          Int?
+  title             String
+  slug              String
+  description       String?
+  accessLevel       String            @default("FREE")
+  mode              String            @default("BOTH")
+  durationMinutes   Int?
+  randomizeQuestions Boolean          @default(false)
+  randomizeOptions  Boolean           @default(false)
+  allowRetakes      Boolean           @default(true)
+  showExplanations  Boolean           @default(true)
+  status            String            @default("DRAFT")
+  publishedAt       DateTime(precision: 3)?
+  createdById       Int?
+  createdAt         DateTime(precision: 3) @default(now())
+  updatedAt         DateTime(precision: 3) @default(now())
+  course            Course            @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  academicLevel     AcademicLevel?    @relation(fields: [academicLevelId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy         User?             @relation("CBTExamCreatedBy", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  examQuestions     CBTExamQuestion[]
+  attempts          CBTAttempt[]
+  accessGrants      CBTAccessGrant[]
+
+  @@unique([courseId, slug])
+  @@index([status, accessLevel, publishedAt])
+  @@index([courseId, academicLevelId, semester])
+  @@index([createdById])
+}
+
+model CBTExamQuestion {
+  id         Int         @id @default(autoincrement())
+  examId     Int
+  questionId Int
+  position   Int
+  points     Int         @default(1)
+  exam       CBTExam     @relation(fields: [examId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  question   CBTQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([examId, questionId])
+  @@unique([examId, position])
+  @@index([questionId])
+}
+
+model CBTAttempt {
+  id            Int                 @id @default(autoincrement())
+  userId        Int
+  examId        Int
+  mode          String
+  status        String              @default("IN_PROGRESS")
+  startedAt     DateTime(precision: 3) @default(now())
+  submittedAt   DateTime(precision: 3)?
+  questionCount Int
+  totalPoints   Int
+  earnedPoints  Int                 @default(0)
+  percentage    Float?
+  correctCount  Int                 @default(0)
+  createdAt     DateTime(precision: 3) @default(now())
+  updatedAt     DateTime(precision: 3) @default(now())
+  user          User                @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  exam          CBTExam             @relation(fields: [examId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  questions     CBTAttemptQuestion[]
+
+  @@index([userId, createdAt])
+  @@index([examId, status])
+}
+
+model CBTAttemptQuestion {
+  id                  Int          @id @default(autoincrement())
+  attemptId           Int
+  sourceQuestionId    Int?
+  position            Int
+  questionTextSnapshot String
+  explanationSnapshot String?
+  optionsSnapshot     String
+  correctOptionKey    String
+  selectedOptionKey   String?
+  isCorrect           Boolean?
+  points              Int          @default(1)
+  createdAt           DateTime(precision: 3) @default(now())
+  updatedAt           DateTime(precision: 3) @default(now())
+  attempt             CBTAttempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sourceQuestion      CBTQuestion? @relation(fields: [sourceQuestionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([attemptId, position])
+  @@index([sourceQuestionId])
+}
+
+model CBTAccessGrant {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  examId       Int
+  status       String    @default("ACTIVE")
+  startsAt     DateTime(precision: 3) @default(now())
+  expiresAt    DateTime(precision: 3)?
+  revokedAt    DateTime(precision: 3)?
+  reason       String?
+  grantedById  Int?
+  createdAt    DateTime(precision: 3) @default(now())
+  updatedAt    DateTime(precision: 3) @default(now())
+  user         User      @relation("CBTGrantRecipient", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  exam         CBTExam   @relation(fields: [examId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  grantedBy    User?     @relation("CBTGrantAdministrator", fields: [grantedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([userId, examId, status])
+  @@index([examId, status])
 }
 

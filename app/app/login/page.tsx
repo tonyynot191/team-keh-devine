@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -94,9 +94,9 @@ export default function LoginPage() {
       <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center text-center">
-        <div className="mb-8 flex h-32 w-32 items-center justify-center overflow-hidden rounded-[2rem] border border-white/20 bg-white p-3 shadow-2xl">
+        <div className="mb-8 flex h-32 w-32 items-center justify-center">
           <Image
-            src="/team-keh-devine-logo.png"
+            src="/team-keh-devine-logo-white.png"
             alt="Team Keh & Devine logo"
             width={128}
             height={128}

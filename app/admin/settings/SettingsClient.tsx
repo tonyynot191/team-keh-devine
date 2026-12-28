@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import AcademicSettingsPanel from "./AcademicSettingsPanel";
 import EventsTicketingSettingsPanel from "./EventsTicketingSettingsPanel";
 import NotificationSettingsPanel from "./NotificationSettingsPanel";
@@ -812,7 +813,18 @@ async function saveUserManagement() {
               </div>
             </div>
                               ) : activeCategory === "ACADEMIC" ? (
-            <AcademicSettingsPanel />
+            <div className="space-y-5">
+              <AcademicSettingsPanel />
+              <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+                <div>
+                  <h3 className="font-semibold text-slate-900">Past Questions Management</h3>
+                  <p className="mt-1 text-sm text-slate-600">Add, organise, publish, archive and maintain past-question resources.</p>
+                </div>
+                <Link href="/admin/academics/past-questions" className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
+                  Manage Past Questions
+                </Link>
+              </section>
+            </div>
           ) : activeCategory === "EVENTS_TICKETING" ? (
   <EventsTicketingSettingsPanel />
 ) : activeCategory === "NOTIFICATIONS" ? (
